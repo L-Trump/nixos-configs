@@ -40,7 +40,10 @@ in
   #   Option "TearFree" "true"
   # '';
 
-  services.logind.settings.Login.HandleLidSwitch = "lock";
+  # services.logind.settings.Login.HandleLidSwitch = "lock";
+
+  # Short power-button press suspends instead of powering off.
+  services.logind.settings.Login.HandlePowerKey = "suspend";
 
   hardware.graphics.enable = true;
   hardware.graphics.enable32Bit = true;

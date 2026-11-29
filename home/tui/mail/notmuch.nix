@@ -13,19 +13,21 @@
   programs.notmuch = {
     enable = true;
 
-    new = {
-      tags = [ "new" ];
-      ignore = [
-        ".git"
-        ".nix"
+    settings = {
+      new = {
+        tags = [ "new" ];
+        ignore = [
+          ".git"
+          ".nix"
+        ];
+      };
+
+      search.exclude_tags = [
+        "deleted"
+        "spam"
       ];
+
+      maildir.synchronize_flags = true;
     };
-
-    search.excludeTags = [
-      "deleted"
-      "spam"
-    ];
-
-    maildir.synchronizeFlags = true;
   };
 }

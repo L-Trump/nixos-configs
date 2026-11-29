@@ -21,19 +21,22 @@
     colmena # nixos's remote deployment tool
 
     # db related
-    # pkgs-unstable.mycli
-    # pkgs-unstable.pgcli
-    # mongosh
-    # sqlite
+    # mycli
+    # pgcli
+    sqlite
+
+    # spreadsheets / data files: interactive viewer for csv, xlsx, tsv, json, sqlite
+    visidata
 
     # embedded development
-    # minicom
+    minicom
 
     # ai related
     # pkgs-unstable.python312Packages.huggingface-hub # huggingface-cli
+    yt-dlp # youtube/bilibili/soundcloud/... video/music downloader
 
     # misc
-    pkgs-unstable.devbox
+    # pkgs-unstable.devbox
     # bfg-repo-cleaner # remove large files from git history
     # k6 # load testing tool
     # protobuf # protocol buffer compiler
@@ -62,6 +65,6 @@
       enableNushellIntegration = true;
     };
 
-    pyenv.enable = true;
+    # pyenv.enable = true;
   };
 }

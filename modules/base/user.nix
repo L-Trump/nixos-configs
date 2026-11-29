@@ -11,6 +11,4 @@
     description = myvars.userfullname;
     openssh.authorizedKeys.keys = myvars.sshAuthorizedKeys;
   };
-
-  security.polkit.enable = true;
 }

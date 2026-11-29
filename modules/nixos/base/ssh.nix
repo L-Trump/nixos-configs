@@ -1,5 +1,5 @@
 {
-  pkgs,
+  lib,
   myvars,
   ...
 }:
@@ -9,7 +9,7 @@
     settings = {
       X11Forwarding = true;
       # root user is used for remote deployment, so we need to allow it
-      PermitRootLogin = "prohibit-password";
+      PermitRootLogin = lib.mkDefault "prohibit-password";
       # PasswordAuthentication = false; # disable password login
     };
     openFirewall = true;

@@ -1,5 +1,6 @@
 result
 result-man
+
 nixos-secrets/
 nixos-fonts/
 nixos-wallpapers/
@@ -13,3 +14,6 @@ certs/
 # python
 __pycache__/
 *.py[co]
+
+# per-mount freedesktop trash
+.Trash-*/

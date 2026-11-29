@@ -38,6 +38,17 @@ in
     # sets the mount option x-gvfs-hide on all the bind mounts
     # to hide them from the file manager
     hideMounts = true;
+
+    # x-gvfs-trash: let glib/gvfs create .Trash-$uid on these bind mounts.
+    # glib's guess_system_internal() marks every mount whose root path is not
+    # "/" - i.e. every bind mount - as system-internal and refuses to trash
+    # there (glib issue #1271). This option becomes the x-gvfs-trash mount
+    # option, libmount reports it through /run/mount/utab, and glib's
+    # ignore_trash_mount() accepts the mount on sight. dirOpts.allowTrash
+    # defaults to this value, so setting it once covers every users entry.
+    # The overall design and its limits are documented at the top of
+    # modules/nixos/base/trash.nix.
+    allowTrash = true;
     directories = [
       "/etc/NetworkManager/system-connections"
       "/etc/ssh"
@@ -105,7 +116,7 @@ in
         ".cache/onedriver"
         ".cache/zellij"
         ".cache/restic"
-        ".cache/tlrc"
+        ".cache/tealdeer"
         ".cache/vinput" # Voice Input ASR cache
         ".cache/dms"
         ".vnc"

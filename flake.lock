@@ -608,10 +608,10 @@
     "mysecrets": {
       "flake": false,
       "locked": {
-        "lastModified": 1795094310,
-        "narHash": "sha256-Bns0KnBbR+vsR0Pxd3SoeiIG9J1u5bTeBFGETlXTOkY=",
+        "lastModified": 1795973685,
+        "narHash": "sha256-ko4R9aXsm72cBaMYUZVEGo+QG+YnCcDlEK5iSnRY7oY=",
         "ref": "refs/heads/master",
-        "rev": "54bea71a4cf2f852f35676bb2bb729dd79a8e666",
+        "rev": "eb88f2093a5ddc85b76cb20d63e539df557769c1",
         "shallow": true,
         "type": "git",
         "url": "ssh://git@github.com/L-Trump/nixos-secrets.git"
@@ -1161,6 +1161,26 @@
         "type": "github"
       }
     },
+    "pyclipsync": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1793961402,
+        "narHash": "sha256-YjJfYeZ6wCDJltA64EsVfiLnq4W8/ZsXb3g6TcHhHW0=",
+        "owner": "ryan4yin",
+        "repo": "pyclipsync",
+        "rev": "091a5f9db2ab7648a737ed4b77f5d0df7555f7f3",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ryan4yin",
+        "repo": "pyclipsync",
+        "type": "github"
+      }
+    },
     "pyproject-build-systems": {
       "inputs": {
         "nixpkgs": [
@@ -1266,7 +1286,8 @@
         "nvidia-patch": "nvidia-patch",
         "nvimdots": "nvimdots",
         "openviking": "openviking",
-        "proxmox-nixos": "proxmox-nixos"
+        "proxmox-nixos": "proxmox-nixos",
+        "pyclipsync": "pyclipsync"
       }
     },
     "rust-overlay": {

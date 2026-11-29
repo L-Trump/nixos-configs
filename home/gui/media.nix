@@ -26,6 +26,7 @@
     vdpauinfo
     vulkan-tools
     mesa-demos
+    nvitop
   ];
 
   programs = {

@@ -1,10 +1,15 @@
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 {
   home.packages = with pkgs; [
+    # hiPrio: the gui layer already pulls plain `ffmpeg`, and buildEnv aborts on
+    # the duplicate bin/ffmpeg. Priorities let the full build win here, while
+    # hosts without the daily layer keep the smaller package.
+    (lib.hiPrio ffmpeg-full)
     # A bilibili client
     wiliwili
     # Music
-    lx-music-desktop
+    # lx-music-desktop
+    go-musicfox # TUI NetEase Cloud Music client; plays through mpv (configured below)
 
     # creative
     # blender # 3d modeling

@@ -8,15 +8,9 @@
   # Themes
   home.packages = with pkgs; [
     gtk3
-    adw-gtk3 # Adwaita
-    libadwaita
     orchis-theme
-    # whitesur-gtk-theme
-    # whitesur-cursors
-    # whitesur-icon-theme
     adwaita-icon-theme
     (lib.hiPrio tela-icon-theme)
-    papirus-icon-theme
   ];
 
   gtk = {

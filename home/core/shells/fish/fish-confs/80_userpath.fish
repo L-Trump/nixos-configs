@@ -1,12 +1,9 @@
-set path_prepend \
-    $HOME/.npm/bin \
-    $HOME/.local/bin/custom_scripts \
-    $HOME/.local/bin \
-    $HOME/.cargo/bin \
-    $HOME/go/bin
-
-set path_append \
-    /opt/intelFPGA/20.1/modelsim_ase/bin
+# Both lists are empty on purpose: the user-level bin directories live in
+# home.sessionPath (home/core/shells/base.nix), which lands earlier than this
+# file and is shell-independent. Keep the plumbing for one-off, session-only
+# tweaks (append has no sessionPath equivalent).
+set path_prepend
+set path_append
 
 if test (count $path_prepend) -gt 0
     fish_add_path -Pp $path_prepend

@@ -37,6 +37,9 @@ in
         {
           home-manager.useGlobalPkgs = true;
           home-manager.useUserPackages = true;
+          # Rename clashing files aside instead of aborting activation.
+          home-manager.backupFileExtension = "hm-bak";
+          home-manager.overwriteBackup = true;
           home-manager.extraSpecialArgs = spArgs;
           home-manager.users."${myvars.username}".imports = home-modules;
         }

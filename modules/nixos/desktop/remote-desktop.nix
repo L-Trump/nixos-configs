@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  myvars,
   pkgs,
   ...
 }:
@@ -8,7 +9,6 @@ let
   cfg = config.mymodules.desktop.remote-desktop;
   rustdesk = pkgs.rustdesk-unattended-wayland;
 
-  # deb 打包时算好的 GStreamer 插件路径；换包时允许没有，不能因此炸掉 eval
   gstPluginPath = rustdesk.passthru.gstPluginPath or "";
 in
 {
@@ -16,6 +16,28 @@ in
     enable = true;
     openFirewall = true;
     capSysAdmin = true;
+  };
+
+  # Sunshine runs as a user service, and a session without a seat (headless
+  # streaming, locked screen) does not get logind's ACL on /dev/dri. Grant the
+  # render group outright so capture keeps working there.
+  users.users."${myvars.username}".extraGroups = lib.mkIf cfg.sunshine.enable [ "render" ];
+
+  # Without an output there is nothing to capture, and the service otherwise
+  # comes up before the compositor has one.
+  systemd.user.services.sunshine = lib.mkIf cfg.sunshine.enable {
+    after = [ "niri.service" ];
+    preStart = ''
+      for _ in {1..20}; do
+        if ${config.programs.niri.package}/bin/niri msg outputs | ${pkgs.gnugrep}/bin/grep -q '^Output '; then
+          exit 0
+        fi
+        sleep 0.5
+      done
+
+      echo "Sunshine requires at least one Niri output" >&2
+      exit 1
+    '';
   };
 
   environment.systemPackages = lib.mkIf cfg.rustdesk.enable [ rustdesk ];

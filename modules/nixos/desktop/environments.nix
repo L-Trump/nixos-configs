@@ -21,13 +21,6 @@
     "/libexec"
   ];
 
-  # no default shell alias
-  environment.shellAliases = {
-    l = null;
-    ls = null;
-    ll = null;
-  };
-
   # thunar file manager(part of xfce) related options
   programs.thunar = {
     enable = true;
@@ -42,7 +35,6 @@
   # dconf is a low-level configuration system.
   programs.dconf.enable = true;
 
-  services.dbus.packages = [ pkgs.gcr_3 ];
   services.gvfs.enable = true; # Mount, trash, and other functionalities
   services.tumbler.enable = true; # Thumbnail support for images
 

@@ -77,6 +77,8 @@ in
 {
   services.tailscale = {
     enable = true;
+    port = 41641;
+    interfaceName = "tailscale0";
     openFirewall = true;
   };
 

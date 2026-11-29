@@ -48,6 +48,15 @@ in
       };
     };
 
+    security = {
+      audit.enable = mkEnableOption ''
+        the Linux audit trail (auditd) for login sessions: every command run as
+        root, access to decrypted secrets and SSH host keys, and changes to SSH,
+        account, PAM, Nix trust and audit configuration. Logs stay in
+        /var/log/audit on the host (capped at 5 x 50 MiB)
+      '';
+    };
+
     server = {
       nezha-agent.enable = mkEnableOption "Enable nezha-monitor agent";
       nezha-server.enable = mkEnableOption "Enable nezha-monitor server";

@@ -10,8 +10,6 @@
     bitwarden-desktop
     clouddrive2
     localsend
-    rbw
-    rofi-rbw-wayland
   ];
 
   services.syncthing.enable = true;

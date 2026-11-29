@@ -51,6 +51,8 @@ in
   ];
 
   services.logind.settings.Login.HandleLidSwitch = "lock";
+  # Short power-button press suspends instead of powering off.
+  services.logind.settings.Login.HandlePowerKey = "suspend";
 
   # hardware.opentabletdriver.enable = true;
 

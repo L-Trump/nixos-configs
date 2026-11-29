@@ -20,7 +20,6 @@ in
     pulse.enable = true;
     alsa.enable = true;
     alsa.support32Bit = true;
-    jack.enable = true;
     wireplumber.enable = true;
   };
   # rtkit is optional but recommended
@@ -41,7 +40,7 @@ in
     gnome-settings-daemon
     # platformio # udev rules for platformio
     # openocd # required by platformio, see https://github.com/NixOS/nixpkgs/issues/224895
-    openfpgaloader
+    # openfpgaloader
   ];
 
   services.keyd = lib.mkIf (cfg.keyremap.enable) {
@@ -51,6 +50,12 @@ in
         # overloads the capslock key to function as both escape (when tapped) and control (when held)
         capslock = "overload(control, esc)";
         esc = "capslock";
+        # keyd binds both sides of a modifier to one layer, so the right-hand
+        # modifiers otherwise emit their left counterparts (vinput's MenuKey is
+        # right Ctrl, Rime's CN/EN switch is right Shift).
+        rightcontrol = "rightcontrol";
+        rightshift = "rightshift";
+        rightmeta = "rightmeta";
       };
     };
   };
@@ -63,4 +68,11 @@ in
     group = "root";
     source = "${pkgs.brightnessctl}/bin/brightnessctl";
   };
+
+  # Battery and peripheral power reporting for the desktop shell, plus the power
+  # profile switch desktops expose (org.freedesktop.UPower.PowerProfiles). Servers
+  # have neither, and PPD is a no-op inside VMs. PPD drives EPP on intel_pstate
+  # systems, so do not also pin powerManagement.cpuFreqGovernor anywhere that runs
+  services.upower.enable = true;
+  services.power-profiles-daemon.enable = true;
 }

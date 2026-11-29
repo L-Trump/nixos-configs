@@ -1,101 +1,25 @@
-{ pkgs, ... }:
-let
-  tomlFormat = pkgs.formats.toml { };
-  configFile = tomlFormat.generate "tlrc-config.toml" {
-    cache = {
-      auto_update = true;
-      defer_auto_update = false;
-      dir = "~/.cache/tlrc";
-      languages = [ ];
-      max_age = 336;
-      mirror = "https://ghfast.top/https://github.com/tldr-pages/tldr/releases/latest/download";
-    };
-    indent = {
-      bullet = 2;
-      description = 2;
-      example = 4;
-      title = 2;
-    };
-    output = {
-      compact = false;
-      example_prefix = "- ";
-      line_length = 0;
-      option_style = "long";
-      platform_title = false;
-      raw_markdown = false;
-      show_hyphens = false;
-      show_title = true;
-    };
-    style = {
-      bullet = {
-        background = "default";
-        bold = false;
-        color = "green";
-        dim = false;
-        italic = false;
-        strikethrough = false;
-        underline = false;
+_: {
+  # The cache is refreshed by home-manager's weekly systemd timer
+  # (`services.tldr-update`, on by default with `enableAutoUpdates`), so
+  # tealdeer's own `updates.auto_update` stays off.
+  #
+  # `archive_source` has to be a base URL: tealdeer appends the per-language
+  # archive name itself. The mirror keeps updates off GitHub, which this host
+  # cannot rely on.
+  programs.tealdeer = {
+    enable = true;
+    settings = {
+      display = {
+        compact = false;
+        use_pager = true;
       };
-      description = {
-        background = "default";
-        bold = false;
-        color = "magenta";
-        dim = false;
-        italic = false;
-        strikethrough = false;
-        underline = false;
-      };
-      example = {
-        background = "default";
-        bold = false;
-        color = "cyan";
-        dim = false;
-        italic = false;
-        strikethrough = false;
-        underline = false;
-      };
-      inline_code = {
-        background = "default";
-        bold = false;
-        color = "yellow";
-        dim = false;
-        italic = true;
-        strikethrough = false;
-        underline = false;
-      };
-      placeholder = {
-        background = "default";
-        bold = false;
-        color = "red";
-        dim = false;
-        italic = true;
-        strikethrough = false;
-        underline = false;
-      };
-      title = {
-        background = "default";
-        bold = true;
-        color = "magenta";
-        dim = false;
-        italic = false;
-        strikethrough = false;
-        underline = false;
-      };
-      url = {
-        background = "default";
-        bold = false;
-        color = "red";
-        dim = false;
-        italic = true;
-        strikethrough = false;
-        underline = false;
+      updates = {
+        archive_source = "https://ghfast.top/https://github.com/tldr-pages/tldr/releases/latest/download";
+        download_languages = [
+          "en"
+          "zh"
+        ];
       };
     };
-  };
-in
-{
-  home.packages = [ pkgs.tlrc ];
-  xdg.configFile."tlrc/config.toml" = {
-    source = configFile;
   };
 }

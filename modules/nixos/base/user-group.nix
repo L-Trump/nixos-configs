@@ -10,6 +10,7 @@
 
   users.groups = {
     "${myvars.username}" = { };
+    podman = { };
     docker = { };
     wireshark = { };
     # for android platform tools's udev rules

@@ -27,16 +27,25 @@ in
         enable = mkEnableOption "Pi agent (via home-manager)";
         pi-web.enable = mkEnableOption "pi-web (web UI for the pi coding agent)";
       };
+      tuios.enable = mkEnableOption "tuios (terminal window manager)";
       lsp = {
         enable = mkEnableOption "Enable language server protocols programs";
         lang = mkOption {
           type = types.listOf (
             types.enum [
               "nix"
+              "json"
+              "docker"
               "markdown"
-              "rust"
-              "bash"
+              "sql"
+              "protobuf"
               "c"
+              "python"
+              "rust"
+              "go"
+              "lua"
+              "bash"
+              "web"
               "all"
             ]
           );

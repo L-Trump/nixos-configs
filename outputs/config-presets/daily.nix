@@ -29,6 +29,7 @@ lib.recursiveUpdate bare {
       pi.enable = true;
       lsp.enable = true;
       lsp.lang = [ "all" ];
+      tuios.enable = true;
     };
     desktop = {
       enable = true;

@@ -11,9 +11,7 @@ declare -A ROUTES_TO_ADD=(
 )
 
 # routes to delete
-declare -a ROUTES_TO_DELETE=(
-    "112.81.86.178"
-)
+declare -a ROUTES_TO_DELETE=()
 
 # start fortivpn
 openfortivpn -c /etc/.fortivpnconf &

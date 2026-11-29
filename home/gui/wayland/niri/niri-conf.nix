@@ -6,16 +6,20 @@ let
   mkargs = args: {
     _args = args;
   };
+
   settings = {
     environment = {
       NIXOS_OZONE_WL = "1";
-      XMODIFIERS = "@im=fcitx";
-      QT_IM_MODULE = "fcitx";
+      # XMODIFIERS = "@im=fcitx";
+      # QT_IM_MODULE = "fcitx";
       QT_IM_MODULES = "wayland;fcitx;ibus";
+      # enable native Wayland support for most Electron apps
+      ELECTRON_OZONE_PLATFORM_HINT = "auto";
       # GUI Toolkit backend
-      GDK_BACKEND = "wayland,x11,*";
+      GDK_BACKEND = "wayland";
       QT_QPA_PLATFORM = "wayland;xcb";
       QT_AUTO_SCREEN_SCALE_FACTOR = "1";
+      _JAVA_AWT_WM_NONREPARENTING = "1";
       # Session Type env
       XDG_SESSION_TYPE = "wayland";
       XDG_CURRENT_DESKTOP = "niri";

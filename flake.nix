@@ -143,5 +143,11 @@
       url = "github:novnc/noVNC";
       flake = false;
     };
+
+    # Wayland <-> X11 clipboard sync for xwayland-satellite (niri).
+    pyclipsync = {
+      url = "github:ryan4yin/pyclipsync";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 }

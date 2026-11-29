@@ -1,21 +1,27 @@
-{ myvars, ... }:
 {
-  programs.delta = {
-    enable = true;
-    enableGitIntegration = true;
-    options = {
-      diff-so-fancy = true;
-      line-numbers = true;
-      true-color = "always";
-      # features => named groups of settings, used to keep related settings organized
-      # features = "";
-    };
-  };
+  pkgs,
+  lib,
+  myvars,
+  ...
+}:
+{
+  # GitHub CLI tool
+  # https://cli.github.com/manual/
+  home.packages = [ pkgs.gh ];
+
+  # `programs.git` will generate the config file: ~/.config/git/config
+  # to make git use this config file, `~/.gitconfig` should not exist!
+  #
+  #    https://git-scm.com/docs/git-config#Documentation/git-config.txt---global
+  home.activation.backupExistingGitconfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    if [[ -e ~/.gitconfig ]]; then
+      run mv $VERBOSE_ARG ~/.gitconfig ~/.gitconfig.bak
+    fi
+  '';
 
   programs.git = {
     enable = true;
     lfs.enable = true;
-    signing.format = "openpgp";
 
     settings = {
       user.name = myvars.userfullname;
@@ -25,11 +31,9 @@
       trim.bases = "develop,master,main"; # for git-trim
       push.autoSetupRemote = true;
       pull.rebase = true;
+      log.date = "iso"; # use iso format for date
 
-      commit.gpgSign = true;
-      tag.gpgSign = true;
-
-      aliases = {
+      alias = {
         # common aliases
         br = "branch";
         co = "checkout";
@@ -58,4 +62,18 @@
       };
     };
   };
+
+  # A syntax-highlighting pager for git, diff, grep, and blame output
+  programs.delta = {
+    enable = true;
+    enableGitIntegration = true;
+    options = {
+      diff-so-fancy = true;
+      line-numbers = true;
+      true-color = "always";
+    };
+  };
+
+  # Git terminal UI (written in go).
+  programs.lazygit.enable = true;
 }

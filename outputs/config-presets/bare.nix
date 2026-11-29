@@ -20,6 +20,10 @@
       remote-desktop.sunshine.enable = false;
       remote-desktop.rustdesk.enable = false;
     };
+    security = {
+      audit.enable = false;
+    };
+
     server = {
       easytier.enable = false;
       nezha-agent.enable = false;
@@ -43,15 +47,25 @@
       ncm-api.enable = false;
       rustical.enable = false;
       code-server.enable = false;
-      novnc-websockify.enable = false;
+      novnc-websockify = {
+        enable = false;
+        enableWeb = false;
+      };
       lab-cms.enable = false;
       rhcg-site.enable = false;
       immich.machine-learning.enable = false;
-      juicefs.enable = false;
+      juicefs = {
+        enable = false;
+        enableS3Gateway = false;
+        enableWebdav = false;
+      };
       openclaw.enable = false;
       openviking-server.enable = false;
       redis = {
-        juicefs-meta.enable = false;
+        juicefs-meta = {
+          enable = false;
+          isSlave = false;
+        };
       };
       cloudreve = {
         master.enable = false;
@@ -69,6 +83,7 @@
         enable = false;
         pi-web.enable = false;
       };
+      tuios.enable = false;
       # lsp.lang = ["all"];
     };
     desktop = {
