@@ -146,6 +146,8 @@ in
         ".config/rclone"
         ".config/LarkShell"
         ".config/discord"
+        ".config/zed"
+        ".config/niri"
 
         ".config/dms"
 
