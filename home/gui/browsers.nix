@@ -10,8 +10,8 @@ _: {
       "--enable-wayland-ime"
 
       # allow extensions work on chrome:// page
-      "--extensions-on-chrome-urls"
-      "--disable-features=DisableExtensionsOnChromeUrlsSwitch"
+      # "--extensions-on-chrome-urls"
+      # "--disable-features=DisableExtensionsOnChromeUrlsSwitch"
 
       # enable hardware acceleration - vulkan api
       # "--enable-features=Vulkan"
