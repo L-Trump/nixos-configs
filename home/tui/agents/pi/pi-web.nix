@@ -72,9 +72,6 @@ in
           # 浏览器里的终端 spawn 的是 $SHELL（回退 /bin/sh，NixOS 上不存在），
           # 不显式给就会开不了终端；取 modules/nixos/base/user-group.nix 的设置
           "SHELL=${pkgs.fish}/bin/fish"
-          # ${homeDir}/.local/bin leads: the guard wrappers there (find/fd
-          # prune-remote) must shadow the system binaries, and this unit sets its
-          # own PATH instead of inheriting the systemd user manager's.
           "PATH=${homeDir}/.local/bin:/run/wrappers/bin:/run/current-system/sw/bin:/etc/profiles/per-user/${config.home.username}/bin"
           # 默认就是 ~/.pi/agent，写出来是为了不依赖继承到的 HOME
           "PI_CODING_AGENT_DIR=${homeDir}/.pi/agent"

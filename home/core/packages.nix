@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 {
   home.packages = with pkgs; [
     # nix related
@@ -20,6 +20,12 @@
     ast-grep
     libnotify
     wireguard-tools # manage wireguard vpn manually, via wg-quick
+
+    # Same-named `find`/`fd` guards (packages/find-no-remote). The system profile
+    # carries them too, because PATH order between /etc/profiles/per-user/... and
+    # /run/current-system/sw differs per context; here hiPrio beats pkgs.fd from
+    # shells/fzf.nix inside this profile's buildEnv.
+    (lib.hiPrio find-no-remote)
 
     # other core cli tools are installed at system-level
   ];

@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 {
   # Single source for the default editor; Home Manager does not duplicate it.
   # `SUDO_EDITOR` must be explicit: sudo's env_reset drops the inherited EDITOR,
@@ -48,6 +48,7 @@
     # search for files by name, faster than find
     fd
     findutils
+    (lib.hiPrio find-no-remote)
     # search for files by its content, replacement of grep
     (ripgrep.override { withPCRE2 = true; })
 

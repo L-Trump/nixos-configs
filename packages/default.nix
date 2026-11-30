@@ -29,6 +29,9 @@ in
 
   hubproxy = pkgs.callPackage ./hubproxy { };
 
+  # Same-named `find`/`fd` guards; both profiles install it with lib.hiPrio.
+  find-no-remote = pkgs.callPackage ./find-no-remote { };
+
   niri = inputs.niri-flake.packages.${pkgs.stdenv.hostPlatform.system}.niri-unstable;
 
   dbeaver-ultimate = pkgs.callPackage ./dbeaver-ultimate { };
