@@ -27,6 +27,9 @@
       "envVars" = "WAYLAND_DISPLAY=";
       "extraFlags" = "--ozone-platform=x11";
     };
+    "wechat" = {
+      "envVars" = "QT_IM_MODULE=fcitx";
+    };
   };
   "desktopWidgetInstancePositions" = {
     "lock_clock" = {
