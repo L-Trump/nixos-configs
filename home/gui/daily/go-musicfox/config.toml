@@ -280,9 +280,9 @@ firstEmptyChar = "·"
 # 若设置了 MUSICFOX_ROOT 变量，则默认为 ${MUSICFOX_ROOT}/download
 # 若未设置 MUSICFOX_ROOT 变量，则为相应系统的默认下载目录的 go-musicfox 子目录
 # 请使用绝对路径
-downloadDir = "/home/ryan/Music/go-musicfox"
+downloadDir = "${HOME}/Music/go-musicfox"
 # 歌词文件的默认下载目录。如果为空，则与downloadDir保持一致。
-lyricDir = "/home/ryan/Music/go-musicfox"
+lyricDir = "${HOME}/Music/go-musicfox"
 # 下载歌曲时是否同时下载歌词文件（仅当下载歌曲成功时）
 downloadSongWithLyric = true
 # 下载文件的命名模板
@@ -313,7 +313,7 @@ maxPlayErrCount = 3
 # 期望的歌曲音质
 # 可选: "standard", "exhigh", "higher", "lossless", "hires",
 #       "jyeffect"(高清环绕声), "sky"(沉浸环绕声), "jymaster"(超清母带)
-songLevel = "lossless"
+songLevel = "hires"
 # 是否获取并显示歌单下的所有歌曲，默认前 1000 首
 # 开启后可能会占用更多内存（大量歌曲数据）和带宽（会同时发送多个请求获取歌单下歌曲数据）
 showAllSongsOfPlaylist = false
@@ -345,7 +345,7 @@ autoStart = true
 # `mpv` 引擎专属配置，需要安装 mpv
 [player.mpv]
 # mpv 可执行文件的路径，如果为空，则在系统 PATH 中查找
-bin = "mpv"
+bin = "mpv-musicfox"
 
 # `dlna` 引擎专属配置
 [player.dlna]
@@ -374,12 +374,12 @@ mode = "last"
 # UNM (Unlock NetEase Music) 相关配置，用于解锁灰色或无版权歌曲
 [unm]
 # 是否启用 UNM 功能
-enable = false
+enable = true
 # 音源匹配来源，可配置多个，用逗号分隔
 # 可选: "kuwo", "kugou", "migu", "qq"
 sources = ["kuwo"]
 # UNM搜索其他平台限制 0-3
-searchLimit = 0
+searchLimit = 3
 # 解除会员限制
 enableLocalVip = true
 # 解除音质限制
