@@ -160,7 +160,7 @@ def main():
                 print(f"[fix] exit fix_out={fix_out} state_mon={state.get('fix_monitor')} prev={prev}", file=sys.stderr)
             if prev:
                 pws = ws_of(prev, ws)
-                if pws:
+                if pws and pws["id"] != fix["id"]:
                     if fws.get("output") != fix_out:
                         n.action("FocusMonitor", output=fix_out)
                     n.action("FocusWorkspace", reference={"Index": pws["idx"]})
@@ -178,7 +178,8 @@ def main():
                 n.action("FocusWindow", id=owin["id"])
             else:
                 n.action("FocusWorkspacePrevious")
-            if not any(w.get("workspace_id") == fix["id"] for w in win):
+            # Keep even an empty pin if it was already visible before entry.
+            if prev != fix["id"] and not any(w.get("workspace_id") == fix["id"] for w in win):
                 n.action("UnsetWorkspaceName", reference={"Name": name})
             try:
                 os.unlink(state_path)
@@ -190,7 +191,7 @@ def main():
         if fix:
             fix_out = fix.get("output")
             active = find(ws, output=fix_out, is_active=True)
-            fix_prev = active["id"] if active and active["id"] != fix["id"] else 0
+            fix_prev = active["id"] if active else 0
         else:
             fix_out = fws.get("output")
             fix_prev = fws["id"]
@@ -241,7 +242,7 @@ def main():
             # window to the target monitor first when crossing screens
             n.action("MoveWindowToWorkspace", window_id=fwin["id"], reference={"Index": target["idx"]}, focus=False)
             pws = ws_of(prev, ws)
-            if pws:
+            if pws and pws["id"] != fix["id"]:
                 # after a cross-monitor move the focus may follow the target
                 # monitor, so switch back to the pinned workspace monitor
                 if cross or fws.get("output") != fix_out:
@@ -256,7 +257,7 @@ def main():
                 n.action("MoveWindowToWorkspace", window_id=fwin["id"],
                          reference={"Index": cur["idx"]}, focus=False)
                 n.action("FocusWindow", id=fwin["id"])
-        if not any(w.get("workspace_id") == fix["id"] for w in win if w.get("id") != fwin["id"]):
+        if prev != fix["id"] and not any(w.get("workspace_id") == fix["id"] for w in win if w.get("id") != fwin["id"]):
             n.action("UnsetWorkspaceName", reference={"Name": name})
         try:
             os.unlink(state_path)
@@ -268,7 +269,7 @@ def main():
     if fix:
         fix_out = fix.get("output")
         active = find(ws, output=fix_out, is_active=True)
-        fix_prev = active["id"] if active and active["id"] != fix["id"] else 0
+        fix_prev = active["id"] if active else 0
     else:
         fix_out = fws.get("output")
         fix_prev = fws["id"]

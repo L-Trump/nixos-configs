@@ -228,7 +228,7 @@
 
     # SJTU OpenAI-compatible provider。
     sjtu = {
-      baseUrl = "https://llm.mmm.fan/v1";
+      baseUrl = myvars.openclaw.models.rhcg.baseUrl;
       api = "openai-completions";
       # SJTU API key，从 agenix SecretRef 获取。
       apiKey = {
