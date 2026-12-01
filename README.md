@@ -1,132 +1,79 @@
 <h2 align="center">:snowflake: LTrump's Nix Config :snowflake:</h2>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/catppuccin/catppuccin/main/assets/palette/macchiato.png" width="400" />
+  <img src="https://raw.githubusercontent.com/catppuccin/catppuccin/main/assets/palette/macchiato.png" alt="Catppuccin Macchiato palette" width="400" />
 </p>
 
-> This configuration and READMEs in this repo borrows heavily from [ryan4yin/nix-config](https://github.com/ryan4yin/nix-config) and his 
-> [cookbook](https://github.com/ryan4yin/nixos-and-flakes-book). Many thanks to his spirit of sharing!
+This is the Nix code that builds my laptops, home lab and cloud servers. The laptops run Niri with
+Dux Modular Shell (DMS); the servers share the same flake without pulling in a desktop. There are
+also outputs for a MicroVM guest and an installer ISO.
 
-This repository is home to the nix code that builds my systems:
-Currently, this repository contains the nix code that builds:
+The layout and documentation owe a lot to [Ryan4Yin's nix-config](https://github.com/ryan4yin/nix-config).
+If you're new to flakes, his [NixOS & Flakes Book](https://nixos-and-flakes.thiscute.world/nixos-with-flakes/introduction-to-flakes)
+is a better starting point than trying to deploy my machines. This flake uses my hardware definitions
+and a private `mysecrets` input; borrow the pieces you want rather than switching to it as-is.
 
-1. NixOS Desktops: NixOS with home-manager, niri, agenix, etc.
-2. NixOS Servers: Cloud VPS, Proxmox VE, MicroVMs (Home NUC), etc.
+[Documentation index](./docs/README.md) · [Hosts](./hosts/README.md) · [Flake outputs](./outputs/README.md) · [Secrets](./secrets/README.md)
 
-See [./hosts](./hosts) for details of each host.
+## How I read this config
 
-## Why NixOS & Flakes?
+Start with [one laptop](./outputs/x86_64-linux/hosts/laptop-mbgt14.nix). It selects the
+[daily preset](./outputs/config-presets/daily.nix), overrides a few switches and lists the modules
+that make up `matebook-gt14`. From there:
 
-Nix allows for easy-to-manage, collaborative, reproducible deployments. This
-means that once something is setup and configured once, it works (almost)
-forever. If someone else shares their configuration, anyone else can just use it
-(if you really understand what you're copying/refering now).
-
-As for Flakes, refer to
-[Introduction to Flakes - NixOS & Nix Flakes Book](https://nixos-and-flakes.thiscute.world/nixos-with-flakes/introduction-to-flakes)
+| If you're looking for… | Go to |
+| --- | --- |
+| Which machines get a feature | [Host definitions and presets](./outputs/README.md) |
+| How a system service works | [NixOS modules](./modules/README.md) |
+| What goes in a login shell, a development session or a desktop | [Home Manager](./home/README.md) |
+| What is different on just one machine (hardware, persistence, monitors) | [Host inventory and per-host modules](./hosts/README.md) |
+| How a local package becomes `pkgs.<name>` | [Packages](./packages/README.md) and [overlays](./overlays/README.md) |
 
 ## Components
 
-The Xorg environment (i3wm) has been removed from this configuration.
-Below are some of the components used for my daily machine.
+| | NixOS (Wayland) |
+| --- | :--- |
+| **Window Manager** | [Niri](./home/gui/wayland/niri/) |
+| **Desktop Shell** | [Dux Modular Shell (DMS)](./home/gui/dux-shell/) — bar, notifications, launcher, lock screen, control center and power menu |
+| **Terminal Emulator** | [Kitty](./home/gui/terminal/kitty.nix) |
+| **Terminal Multiplexer** | [Zellij](./home/core/shells/zellij/) and [tuios](./home/tui/tuios/) |
+| **Shell** | [Fish](./home/core/shells/fish/) + [Starship](./home/core/shells/starship.nix) |
+| **Editor / IDE** | [Helix](./home/core/editors/helix.nix), [Neovim](./home/core/editors/neovim.nix), [Zed](./home/gui/daily/zed-editor.nix) |
+| **Networking** | [NetworkManager](./hosts/matebook-gt14/modules/core.nix) |
+| **Input Method** | [Fcitx5 with FlyPY (小鹤音形)](./home/gui/fcitx5/), [vinput](./home/gui/vinput/) for voice input |
+| **System Monitor** | [Bottom](https://github.com/ClementTsang/bottom) + DMS's built-in system monitor |
+| **File Manager** | [nnn](./home/core/nnn/) + [Thunar](./modules/nixos/desktop/environments.nix) |
+| **Music Player** | [go-musicfox](./home/gui/daily/go-musicfox/) |
+| **Media Player** | [mpv](./home/gui/media.nix), [wiliwili](./home/gui/daily/media.nix) |
+| **Image Viewer** | [vimiv](https://github.com/karlch/vimiv-qt), [imv](https://sr.ht/~exec64/imv/) |
+| **Screenshot Software** | [Native DMS capture](./home/gui/wayland/niri/niri-conf.nix): region / fullscreen / scroll |
+| **Screen Recording** | [OBS Studio](./home/gui/daily/media.nix) |
+| **Fonts** | [Nerd Fonts](./modules/nixos/desktop/fonts.nix) |
+| **Filesystem** | [Btrfs](./hosts/rog-ga502/modules/hardware-configuration.nix) subvolumes; a fresh `/` on every boot with [impermanence](./hosts/rog-ga502/modules/impermanence.nix) |
 
-|                             | NixOS(Wayland)                                                                                                            |
-| --------------------------- | :------------------------------------------------------------------------------------------------------------------------ |
-| **Window Manager**          | [Niri][Niri]                                                                                                              |
-| **Desktop Shell**           | [Dux-Modular-Shell][DMS]: bar/notifications/launcher/lock screen/control center/power menu/screenshots, one unified shell |
-| **Terminal Emulator**       | [Kitty][Kitty]                                                                                                            |
-| **Terminal Multiplexer**    | [Zellij][Zellij]                                                                                                          |
-| **Shell**                   | [FishShell][fish] + [Starship][Starship]                                                                                  |
-| **Editor / IDE**            | [Helix][Helix] + [Neovim][Neovim] ([ayamir/nvimdots][nvimdots])                                                           |
-| **Networking**              | [NetworkManager][NetworkManager] + systemd-networkd                                                                       |
-| **Input Method**            | [Fcitx5][Fcitx5] with [FlyPY][FlyPY]                                                                                      |
-| **System Monitor**          | [Bottom][Bottom] (+ DMS's built-in sysmon)                                                                                |
-| **File Manager**            | [nnn][nnn] + [thunar][thunar]                                                                                             |
-| **Music Player**            | [LX Music][lx-music-desktop]                                                                                              |
-| **Media Player**            | [mpv][mpv], [wiliwili][wiliwili]                                                                                          |
-| **Image Viewer**            | [vimiv][vimiv], [imv][imv]                                                                                                |
-| **Screenshot Software**     | Native DMS capture: region / fullscreen / scroll                                                                          |
-| **Screen Recording**        | [OBS][OBS]                                                                                                                |
-| **Fonts**                   | [Nerd fonts][Nerd fonts]                                                                                                  |
-| **Filesystem**              | [Btrfs][Btrfs] subvolumes, clean '/' every boot for impermance                                                            |
+![Niri desktop](./_img/niri-fullview.webp)
 
-## Some configurations in this repo may helpful
+![Dux Modular Shell](./_img/dms.webp)
 
-- DarkMode - DMS + [darkman](./home/gui/appearance/darkman.nix) + [dconf](./home/gui/appearance/dconf.nix) + [xsettingsd](./home/gui/appearance/xsettingsd.nix)
-- [WeMeet (worked with wayland)](./home/gui/daily/wemeet/)
-- [Fcitx5 (with flypy)](./home/gui/fcitx5/)
-- Terminal File Picker - [NNN](./home/gui/nnn/) + [xdg-desktop-portal-termfilechooser](./home/gui/xdg-portals/)
-- [Mail Workflow](./home/tui/mail/) - [aerc (reader)](./home/tui/mail/aerc/) + [offlineimap (imap sync)](./home/tui/mail/offlineimap.nix) + [imapnotify (monitor)](./home/tui/mail/imapnotify.nix)
-- [AnimeBoot (GRUB + plymouth)](./modules/nixos/desktop/animeboot/)
-- [SJTU VPN](./modules/nixos/desktop/vpn/)
-- [SD-WAN (easytier + tailscale)](./modules/nixos/server/sdwan.nix)
+## A few configurations worth borrowing
 
-## Niri + Dux Shell
+- [Dark mode](./home/gui/appearance/darkman.nix): darkman publishes the day/night preference; DMS follows it. See [how desktop settings are stored](./docs/desktop-state.md) before editing the generated files.
+- [WeMeet on Wayland](./home/gui/daily/wemeet/) and [AnimeBoot](./modules/nixos/desktop/animeboot/) (GRUB + Plymouth).
+- [Terminal mail](./home/tui/mail/): offlineimap syncs the mailbox, imapnotify watches for changes, and aerc reads it locally.
+- [Campus VPN](./modules/nixos/desktop/vpn/) on the laptops; [EasyTier and Tailscale](./modules/nixos/server/sdwan.nix) for the private network.
 
-![](./_img/niri-fullview.webp)
+## Checking a change
 
-![](./_img/dms.webp)
+From a checkout with access to the pinned inputs, list the actual host names and evaluate the target
+before building it. The output name isn't always the filename:
 
-## Neovim
+```sh
+nix eval .#nixosConfigurations --apply builtins.attrNames --json
+nix build .#nixosConfigurations.matebook-gt14.config.system.build.toplevel --dry-run --no-link
+```
 
-See [./home/tui/editors/neovim/](./home/tui/editors/neovim/) for details.
-
-## Helix
-
-See [./home/core/editors.nix](./home/core/editors.nix) for details.
-
-## Secrets Management
-
-See [./secrets](./secrets) for details.
-
-## Folder Structure
-
-- `modules/` - common NixOS modules
-  - `base/` - common modules
-  - `nixos/` - NixOS modules
-    - `base/` - modules for all hosts
-    - `desktop/` - modules for desktop hosts
-    - `server/` - optional modules
-  - `options.nix` - my custom NixOS module options
-- `home` - common Home-Manager modules
-  - `core/` - hm modules for all hosts
-  - `tui/` - tui-related hm modules, mainly for remote development
-  - `gui/` - hm modules for desktop hosts
-    - `daily/` - daily-use applications
-    - `dux-shell/` - DMS (dux-shell) settings, session and plugins
-  - `options.nix` - my custom hm module options
-- `hosts/<name>/` and `hosts/microvms/<name>/` - hosts-specific modules
-  - `modules/` - NixOS modules
-  - `home/` - Home-Manager modules
-- `packages/` - custom packages
-- `overlays/` - nixpkgs overlays
-- `vars/` - my variables (user info, networks, etc)
-- `outputs/` - flake outputs definitions. see [./outputs](./outputs) for details
-- `secrets/` - secrets managed by agenix. see [./secrets](./secrets) for details
-- `flake.nix` - flake entry
-
-## References
-
-[Niri]: https://github.com/YaLTeR/niri
-[Zellij]: https://github.com/zellij-org/zellij
-[Kitty]: https://github.com/kovidgoyal/kitty
-[NetworkManager]: https://wiki.gnome.org/Projects/NetworkManager
-[Fcitx5]: https://github.com/fcitx/fcitx5
-[nnn]: https://github.com/jarun/nnn
-[thunar]: https://gitlab.xfce.org/xfce/thunar
-[fish]: https://github.com/fish-shell/fish-shell
-[Starship]: https://github.com/starship/starship
-[lx-music-desktop]: https://github.com/lyswhut/lx-music-desktop
-[mpv]: https://github.com/mpv-player/mpv
-[wiliwili]: https://github.com/xfangfang/wiliwili
-[Helix]: https://github.com/helix-editor/helix
-[Neovim]: https://github.com/neovim/neovim
-[nvimdots]: https://github.com/ayamir/nvimdots/
-[Nerd fonts]: https://github.com/ryanoasis/nerd-fonts
-[vimiv]: https://github.com/karlch/vimiv
-[imv]: https://sr.ht/~exec64/imv/
-[OBS]: https://obsproject.com
-[Btrfs]: https://btrfs.readthedocs.io
-[Bottom]: https://github.com/ClementTsang/bottom
-[FlyPY]: https://www.flypy.com/
-[DMS]: https://github.com/duxlabs-dev/dux-shell
+On the configured laptop, `just preview` builds for the **local hostname** and shows the diff against
+`/run/current-system`; it doesn't switch. `just switch` activates the local system. For remote machines,
+`just col <tag>` builds locally, transfers the closure and activates **all hosts with that tag**.
+See the [host inventory](./hosts/README.md) before choosing a target, and the [Justfile](./Justfile)
+for the recipes themselves.

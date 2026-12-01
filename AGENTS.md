@@ -99,15 +99,15 @@ nix eval .#nixosConfigurations --apply builtins.attrNames --json   # 确认所�
 | `outputs/x86_64-linux/hosts/*.nix` | **每台机器的总装单** | 开/关某台机器的功能、tags、ssh-user |
 | `outputs/x86_64-linux/microvms/*.nix` | microvm guest 总装单（额外有 `microvm-infras`、`packages.<name>`） | microvm |
 | `modules/options.nix` | **NixOS 开关总表** `mymodules.*` | 新增 NixOS 功能开关 |
-| `modules/base/` | 全主机：nix settings(GitHub 缓存/GC/registry/comma)、overlays、系统包、用户与 polkit | 系统包、nix 配置、authorizedKeys |
-| `modules/nixos/base/` | core(grub/power)、environments(系统 CLI 包)、i18n(时区/中文)、log、network(avahi/ntp/firewall)、security(sudo/u2f/CA)、ssh、ttyd、user-group、virtualization(docker/qemu/microvm)、zram | 基础系统行为 |
-| `modules/nixos/desktop/` | wayland(niri 系统层 + quickshell)、hardware(pipewire/打印/蓝牙)、fonts、fhs、network(clash-verge)、remote-desktop(sunshine)、security(pinentry)、game、makima(数位板)、animeboot(grub+plymouth)、vpn(SJTU ipsec/forti) | 桌面系统层 |
+| `modules/base/` | 全主机：nix settings（缓存/registry）、overlays、通用 CLI 包与用户 | 系统包、nix 配置、authorizedKeys |
+| `modules/nixos/base/` | core(grub)、packages(Linux 系统工具)、nix-settings(GC/NIX_PATH/comma)、i18n(时区/中文)、log、networking/{mdns,misc,firewall}.nix、security(sudo/u2f/CA)、auditd、trash、ssh、ttyd、user-group、virtualization(docker/qemu/microvm)、zram | 基础系统行为 |
+| `modules/nixos/desktop/` | wayland(niri 系统层 + quickshell)、hardware(pipewire/打印/蓝牙)、fonts、fhs、networking/{clash,wireshark}.nix、remote-desktop(sunshine)、security(pinentry/polkit)、game、makima(数位板)、animeboot(grub+plymouth)、vpn(SJTU ipsec/forti) | 桌面系统层 |
 | `modules/nixos/server/` | 各服务模块；**端口表见 `server/README.md`** | 服务端服务 |
 | `modules/nixos/containers/` | OCI(docker) 容器服务 + `oci_net` 网络与 `docker-compose-oci-root.target` | 容器化服务 |
 | `home/options.nix` | **HM 开关总表** `myhome.*` | 新增 HM 开关 |
-| `home/core/` | 全主机 HM：editors、git、nix-settings、packages、security(gpg)、shells(fish/starship/zellij/…)、nnn、yazi、pip、dev 工具 | 所有机器都有的用户配置 |
-| `home/tui/` | `tuiExtra.enable` 下的终端向配置：`mail/`、`openclaw/`、`pi/`、`editors/{neovim,lsp}`、`dev-tools.nix` | 远程/终端工作流 |
-| `home/gui/` | `desktop.enable` 下的图形配置：`wayland/{niri,swaylock}`、`dux-shell/`（DMS 桌面壳，见 §5.11）、`fcitx5/`、`terminal/`、`appearance/`、`daily/`、`scripts/bin/`（自定义脚本）、`xdg-portals/` | 桌面用户层 |
+| `home/core/` | 全主机 HM：editors、git、nix-settings、packages、security(gpg)、shells(fish/starship/zellij/…)、nnn、npm/pip、XDG 用户目录 | 所有机器都有的用户配置 |
+| `home/tui/` | `tuiExtra.enable` 下的终端向配置：`mail/`、`agents/{openclaw,pi}`、`editors/lsp.nix`、`tuios/`、`dev-tools.nix` | 远程/终端工作流 |
+| `home/gui/` | `desktop.enable` 下的图形配置：`wayland/{niri,swaylock}`、`dux-shell/`（DMS 桌面壳，见 §5.11）、`fcitx5/`、`terminal/`、`appearance/`、`daily/`、`scripts/bin/`（自定义脚本）、`xdg/`（MIME 与 portal） | 桌面用户层 |
 | `hosts/<host>/modules/` | 该机专属 NixOS 模块（impermanence、nvidia、fingerprint、proxmox、touch-screen…） | 单机系统差异 |
 | `hosts/<host>/home/` | 该机专属 HM 模块（niri/DMS 覆盖、lan-mouse、syncthing…） | 单机用户差异 |
 | `hosts/microvms/<name>/` | microvm guest 的单机配置 | |
@@ -118,6 +118,7 @@ nix eval .#nixosConfigurations --apply builtins.attrNames --json   # 确认所�
 | `packages/` | 自定义包与补丁后的上游包，经 overlay 注入 → 全局 `pkgs.<name>` | 打包 |
 | `overlays/` | `packages.nix`(注入)、`tools.nix`(`mkScriptsPackage` 等)、`nurs.nix` | 覆盖 nixpkgs |
 | `scripts/update_containers.sh` | 用 skopeo 刷新 `vars/containers.nix` 的 digest | 更新容器镜像 |
+| `agents/ltpi-rules.md` | 用户级共享规则，由 `home/tui/agents/rules.nix` 在 store 外链接；与本项目手册分开 | 接线见 `agents/README.md` |
 | `_img/`、`README.md`、`hosts/README.md`、`outputs/README.md`、`secrets/README.md` | 文档 | 先读再改相关区域 |
 
 ---
@@ -159,8 +160,10 @@ flake.nix
 | `myvars` | 见术语表 |
 | `pkgs` / `nixpkgs` | 主 nixpkgs（含本仓库 overlay） |
 | `pkgs-unstable` / `pkgs-stable` | `nixos-unstable-small` 与 `nixos-26.05` 的实例（`config = myvars.nixpkgs-config`） |
-| `mymodules` / `myhome` | 原始开关 attrs；HM 侧在 nixosSystem 路径会额外注入 `systemConfig`，colmena 路径**没有** |
+| `mymodules` / `myhome` | 原始开关 attrs；HM 侧仅 `nixosSystem` 额外注入 `systemConfig`，`colmenaSystem` 和 `microvmInfra` 均不注入 |
 | `config` / `lib` / `pkgs` | 标准 module 参数 |
+
+三个组装函数只在 `home-modules` 非空时接入 HM；激活时冲突文件备份为 `.hm-bak`，同名旧备份会被覆盖（`overwriteBackup = true`）。
 
 ### 3.3 输出清单
 
@@ -276,14 +279,15 @@ in
 ### 5.1 基础系统（`modules/base` + `modules/nixos/base`）
 
 - **用户**：唯一普通用户 `myvars.username`(`ltrump`)，`initialHashedPassword` 来自私密 vars；属于 `wheel/docker/video/input/uinput/networkmanager/...`；**sudo 免密全权限**（`security.sudo.extraRules`）；root 的 authorized_keys 与用户相同（用于 colmena）。
-- **ssh**：`services.openssh` 允许 `PermitRootLogin = prohibit-password`；`programs.ssh = myvars.networking.ssh`（把 ltnet 主机的 Host 别名写进系统 ssh_config）。
-- **网络**：NetworkManager（桌面/VM 自配）、avahi(mDNS)、阿里/腾讯 NTP、nftables；**`networking.firewall.enable` 默认 `false`（mkDefault）**，只有 5 台公网 VPS 在 `hosts/<host>/modules/core.nix` 里显式改 true。家用机靠路由器 + easytier 内网，服务端口默认只绑 `127.0.0.1` 或 easytier IP。
+- **ssh**：`services.openssh` 默认 `PermitRootLogin = prohibit-password`；`programs.ssh = myvars.networking.ssh`（把 ltnet 主机的 Host 别名写进系统 ssh_config）。
+- **网络**：NetworkManager（桌面/VM 自配）、avahi(mDNS)、阿里/腾讯 NTP、nftables；**`networking.firewall.enable` 默认 `false`（mkDefault）**，只有 5 台公网 VPS 在 `hosts/<host>/modules/core.nix` 里显式改 true。家用机依赖路由器与 EasyTier 内网；不要假定服务都绑定回环或 EasyTier 地址，实际监听与防火墙放行分别核对，见[服务端口表](modules/nixos/server/README.md)。
 - **安全**：Canokeys(ccid/udev/pam-u2f)、`security.pki.certificateFiles` 加 ltnet 自签 CA、gnupg agent、fuse/userAllowOther。
+- **审计**：`mymodules.security.audit.enable` 控制 `modules/nixos/base/auditd.nix`；server preset 开，bare/daily 关。
 - **ttyd**：只监听 `easytier.ltnet`（经 SDWAN 访问的 web 终端）。
-- **zram**：zstd、50% 内存，优先于磁盘 swap。
+- **zram**：默认 zstd、50% 内存、优先级 100。
 - **virtualization**：`docker`（containerd-snapshotter、autoPrune、开机启动）、`qemu`（qemu_kvm + virt 工具）、`microvm`（host/guest/isInfra，见 §5.3）。
-- **core**：grub timeout/`configurationLimit = 10`、power-profiles-daemon、upower、电源键挂起。
-- **i18n**：`Asia/Shanghai` + `TZ` 环境变量、`en_GB.UTF-8` 默认。
+- **core**：grub timeout/`configurationLimit = 10`；power-profiles-daemon 与 upower 在 `modules/nixos/desktop/hardware.nix`，电源键挂起由两台笔电各自的 `modules/core.nix` 设置。
+- **i18n**：`Asia/Shanghai`（`mkDefault`），会话变量 `TZ` 跟随 `config.time.timeZone`；默认 locale 为 `en_GB.UTF-8`。
 
 ### 5.2 桌面（`modules/nixos/desktop` + `home/gui`）
 
@@ -294,17 +298,18 @@ in
 | niri 配置 | `myhome.desktop.niri.settings` → `lib/toKDL.nix` → `~/.config/niri/config.kdl`；内容 `home/gui/wayland/niri/niri-conf.nix`，单机覆盖 `hosts/<host>/home/niri.nix` |
 | 音频/硬件 | `desktop/hardware.nix`（pipewire、蓝牙 blueman、打印、fwupd） |
 | 字体 | `desktop/fonts.nix`（系统）+ `home/gui/fonts.nix`（用户）；字体文件来自 `myfonts` input |
-| 输入法 | `home/gui/fcitx5/`（flypy 小鹤音形） |
+| 输入法 | `home/gui/fcitx5/`（Wayland 前端、小鹤音形）；语音插件与用户服务在 `home/gui/vinput/` |
 | 主题/外观 | `home/gui/appearance/{gtk,dconf,darkman,xsettingsd,cursors,eye-protection}`；darkman 仍是日/夜唯一权威，DMS 跟随 portal `color-scheme` |
 | 终端 | `home/gui/terminal/{kitty,alacritty}`、`home/core/shells/{fish,zellij,starship,...}` |
 | 自定义脚本 | `home/gui/scripts/bin/*` 由 `mkScriptsPackage` 打包（改脚本后要 `just switch` 生效） |
-| 网盘/代理 | `desktop/network.nix`（clash-verge-rev，tun+serviceMode）、`home/gui/daily/sync.nix`（onedriver） |
-| 远程桌面 | `desktop/remote-desktop.nix`（sunshine，`mymodules.desktop.remote-desktop.sunshine.enable`） |
-| 校园 VPN | `desktop/vpn/`（strongswan/swanctl + fortivpn，脚本 `scripts/{sjtu-vpn,sjtu-vpn-ipsec,lab-vpn}`，密钥在私密仓库） |
+| 网盘/代理 | `desktop/networking/clash.nix`（clash-verge-rev，tun+serviceMode）、`home/gui/daily/sync.nix`（syncthing；onedriver 已注释） |
+| 远程桌面 | `desktop/remote-desktop.nix`：Sunshine 和 RustDesk 分别由 `mymodules.desktop.remote-desktop.{sunshine,rustdesk}.enable` 控制；RustDesk 打包细节见[包说明](packages/rustdesk-unattended-wayland/README.md) |
+| 校园 VPN | `desktop/vpn/`（strongswan/swanctl + fortivpn，脚本 `scripts/{sjtu-vpn,lab-vpn}`，密钥在私密仓库） |
 | 开机动画 | `desktop/animeboot/`（GRUB 主题 + plymouth，`mymodules.desktop.animeboot.enable`） |
 | 数位板 | `desktop/makima/`（配置在 `environment.etc."makima"`，服务默认 disabled） |
 | Windows 应用 | `desktop/fhs.nix`（buildFHSEnv `fhs`）、flatpak/appimage 支持 |
-| 会议/聊天 | `home/gui/daily/{wemeet,chats}.nix`（腾讯会议 xwayland+openbox 兼容层） |
+| 浏览器/播放器 | `home/gui/browsers.nix` 配 Chrome（不启用 chrome:// 扩展参数），`home/gui/daily/browsers.nix` 装 Firefox；`home/gui/daily/go-musicfox/` 通过 `mpv-musicfox` 禁用 mpv 脚本，不影响独立运行的 mpv |
+| 会议/聊天 | `home/gui/daily/wemeet/`、`home/gui/daily/chats.nix`（腾讯会议 xwayland+openbox 兼容层） |
 
 ### 5.3 服务端与容器（`modules/nixos/server` + `containers`）
 
@@ -316,7 +321,7 @@ in
 
 ### 5.4 SDWAN / 网络
 
-- `modules/nixos/server/sdwan.nix` = tailscale + easytier；easytier 实例 `ltnet`（配置可来自密文 `easytier-conf`，或由 `vars/networking.nix` 的 IP + 私密仓库 `easytier/ltnet*.nix` 生成），另有 `web` 控制台实例（rpc 15889）。
+- `modules/nixos/server/sdwan.nix` = tailscale + easytier；easytier 实例 `ltnet`（配置可来自密文 `easytier-conf`，或由 `vars/networking.nix` 的 IP + 私密仓库 `easytier/ltnet*.nix` 生成）；`web` 控制台实例的定义被 `lib.mkIf false` 禁用，不会因此监听 15889。
 - `vars/networking.nix:hostsAddr.easytier` 是**内网 IP 的唯一真源**：派生 `/etc/hosts`（`hostsRecord`，`<host>.ltnet`）和 ssh Host 别名；服务模块用 `myvars.networking.hostsAddr.easytier.${hostName}.ipv4` 绑定监听地址。
 - 新机器接入：加 IP → 在私密仓库配 `ltnet-<host>.nix`（或 `.conf.age`）→ 重训 secrets（§5.6）。
 - 端口 11010-11020 在启用 easytier 的机器上放行；`easytier.ltnet` 是受信任接口。
@@ -325,11 +330,11 @@ in
 
 `home/default.nix` → 总是 `options.nix + core/`；`myhome.tuiExtra.enable` → `tui/`；`myhome.desktop.enable` → `gui/`。
 
-- `home/core/`：editors(helix 等)、git、nix-settings（含 nix-index/comma、GC）、packages、security(gpg/scdaemon)、shells(fish + starship + zellij + 各种 CLI)、yazi/nnn/pip。
-- `home/tui/`：`mail/`（aerc + offlineimap + imapnotify + notmuch，账号数据来自 `mysecrets/mail/account-data.nix`，密码用 passage）、`editors/{neovim,lsp}`、`dev-tools.nix`、`pi/`（`programs.pi.coding-agent`）、`openclaw/`（见下）。
+- `home/core/`：`editors/{helix,neovim}.nix`、git、nix-settings（含 nix-index/comma、GC）、packages、security(gpg/scdaemon)、shells(fish + starship + zellij 等)、nnn/npm/pip。
+- `home/tui/`：`mail/`（aerc + offlineimap + imapnotify + notmuch，账号数据来自 `mysecrets/mail/account-data.nix`，密码用 passage）、`editors/lsp.nix`（`myhome.tuiExtra.lsp.lang` 按语言选工具，daily 选 `all`）、`dev-tools.nix`、`tuios/`（`myhome.tuiExtra.tuios.enable`，daily 开）、`agents/pi/`（`myhome.tuiExtra.pi.enable` 安装 `pi-coding-agent`；两台笔电另开 `myhome.tuiExtra.pi.pi-web.enable`）、`agents/openclaw/`（见下）。
 - `home/gui/`：见 §5.2。
 
-**openclaw（HM 侧）**：`home/tui/openclaw/default.nix` 用 `inputs.nix-openclaw.homeManagerModules.openclaw`，把 `core/secrets/models/agents/ui/tools/channels/gateway/skills/plugins.nix` `mkMerge` 成 `programs.openclaw.config` → 渲染 `~/.openclaw/openclaw.json`；密钥经 `secrets/home/openclaw.nix` 的 `age.secrets.openclaw-secrets`（`mysecrets/openclaw/secrets.json.age`）注入 SecretRef provider。**home 侧是用户级配置；系统侧 `modules/nixos/server/openclaw.nix` 只负责 gateway 服务与 overlay（`mymodules.server.openclaw`）。**
+**openclaw（HM 侧）**：`home/tui/agents/openclaw/default.nix` 用 `inputs.nix-openclaw.homeManagerModules.openclaw`，把 `core/secrets/models/agents/ui/tools/channels/gateway/skills/plugins.nix` `mkMerge` 成 `programs.openclaw.config` → 渲染 `~/.openclaw/openclaw.json`；密钥经 `secrets/home/openclaw.nix` 的 `age.secrets.openclaw-secrets`（`mysecrets/openclaw/secrets.json.age`）注入 SecretRef provider。**home 侧是用户级配置；系统侧 `modules/nixos/server/openclaw.nix` 只负责 gateway 服务与 overlay（`mymodules.server.openclaw`）。**
 
 ### 5.6 Secrets（agenix）
 
@@ -355,7 +360,8 @@ in
 | xpipe-webtop | `xpipe-webtop-env` | `xpipe-webtop/secrets.env.age` |
 | openviking | `openviking-server-config` | `openviking/ov.conf.age` |
 | openclaw (HM) | `openclaw-secrets` | `openclaw/secrets.json.age` |
-| VPN (desktop) | `ipsec-conf` / `ipsec-secrets` / `swanctl-conf` / `fortivpnconf` | `vpn/*.age` |
+| pi-web (HM) | `pi-web-env` | `pi-web/pi-web.env.age` |
+| VPN (desktop) | `swanctl-conf` / `fortivpnconf` | `vpn/strongswan.conf.age` / `vpn/fortivpnconf.age` |
 
 - **私密仓库里同时存在明文文件**（构建期直接 `import`/读取，不经 agenix）：`easytier/ltnet*.nix`、`caddy/caddyfile-<host>`、`websockify/tokens`、`homepage-dashboard/`、`canokey/u2f_keys`、`ssl/ltnet-ca.crt`、`mail/account-data.nix`、`passage/Email`、`vars/*`（含 `initialHashedPassword`）。
 - 完整清单：`grep -rn "age.secrets" secrets/` 与 `grep -rn "mysecrets" modules home`。
@@ -375,7 +381,7 @@ in
 | --- | --- | --- |
 | 服务要新的密码/env | 写 `secrets/modules/<svc>.nix` 声明 `age.secrets`，模块里用 `.path` | 放 `<svc>/*.age`（或明文 env） |
 | 新增/修改一个 secret 文件 | 通常不动 | 在 `secrets.nix` 加 `"<path>.age".publicKeys = ...`，再用 agenix 加密 |
-| 新机器要能解密 | 总装单 + host key 入仓 | `secrets.nix` 加 host 公钥、归入 `all-hosts`/`admin-hosts`/`server-hosts` 分组，然后 rekey |
+| 新机器要能解密 | 总装单；主机私钥留在原机，不复制、不入仓 | `secrets.nix` 加 host 公钥、归入 `all-hosts`/`admin-hosts`/`server-hosts` 分组，然后 rekey |
 | 改敏感值（IP/账号/密码） | 改非敏感部分 | 覆盖在 `nixos-secrets/vars/*`（优先级高于公开 `vars/`） |
 
 #### 私密仓库内部结构
@@ -397,22 +403,23 @@ cd .. && just upp mysecrets                                    # 让本仓库锁
 
 #### 排错
 
-- `no identity matched any of the recipients` → 当前 host key 不在该 secret 的 `publicKeys` 里：把它加进 `secrets.nix` 对应分组并 `agenix -r`。
+- `no identity matched any of the recipients` → 当前 host 公钥不在该 secret 的 `publicKeys` 里：把公钥加进 `secrets.nix` 对应分组并 `agenix -r`。
 - impermanence 机器重启后解密失败 → `/persistent/etc/ssh/` 下的 host key 丢了（`age.identityPaths` 指向那里）。
 - 改了私密仓库但系统没变化 → 没 push，或没 `just upp mysecrets`；用 `nix flake metadata | grep -A3 mysecrets` 看当前锁定的 rev。
 
 ### 5.7 持久化（impermanence）—— 只影响两台笔电
 
-`hosts/{rog-ga502,matebook-gt14}/modules/impermanence.nix`：`environment.persistence."/persistent"`，`/` 每次启动清空。
+`hosts/{rog-ga502,matebook-gt14}/modules/impermanence.nix`：`environment.persistence."/persistent"`，`allowTrash = true` 允许在持久化 bind mount 上使用回收站；`/` 每次启动清空。
 
 - 落盘白名单：`/etc/{NetworkManager/system-connections,ssh,nix/inputs,agenix,rancher,asusd,rclone}`、`/var/{log,lib,jfsCache,cache}`、`/data`、`/etc/machine-id`。
-- 家目录白名单 `users.ltrump.{directories,files}`：`nixos-configs`、`Codes/Documents/Downloads/...`、`Mail`、`.ssh/.gnupg/.passage`、`.local/{share,state,bin}`、各种 `.config/*`、`.pi/.claude/.agents/.openclaw/...`、工具缓存等。
+- 家目录白名单 `users.ltrump.{directories,files}`：`nixos-configs`、`Codes/Documents/Downloads/...`、`Mail`、`.ssh/.gnupg/.passage`、`.local/{share,state,bin}`、`.config/{zed,niri,dms}` 等应用配置、`.pi/.claude/.agents/.openclaw/...`、工具缓存等。
 - **新增的"需要落盘"的状态目录必须登记进白名单**，否则重启即丢（例如新 agent 的 `.foo` 目录、新的应用配置目录）。加目录时注意 `mode`（私钥类 0700）。
 - 新装机器若要 impermanence：从这两台拷模板，并把已存在数据先搬到 `/persistent`。
 
 ### 5.8 包、overlay 与 nixpkgs 分支
 
-- `packages/*/default.nix` + 在 `packages/default.nix` 注册 → `overlays/packages.nix` 生成 overlay → 所有机器 `pkgs.<name>` 可用，同时 `packages.x86_64-linux.<name>` 可单独 `nix build`。
+- 新包通常在 `packages/<name>/default.nix` 写配方，在 `packages/default.nix` 显式注册。主机 `pkgs` 和独立 `packages.x86_64-linux` 输出都读这份索引，但独立输出不继承主机 overlay 和 nixpkgs 策略，见[打包指南](packages/README.md)。
+- `packages/find-no-remote/` 提供同名 `find` / `fd`：`modules/base/packages.nix` 与 `home/core/packages.nix` 都用 `lib.hiPrio` 安装，从挂载点外搜索时跳过网络/FUSE 挂载；不隔离本地私密目录。
 - 常用 patch 位点也在 `packages/default.nix`（如 `onnxruntime` 取 unstable、`siyuan/mcporter/wiliwili` 等 `# TODO wait upstream merge`）；`niri` 在那里被整体换成 `inputs.niri-flake` 的上游 main 构建（不再打 shm 补丁）。
 - nixpkgs 分支：默认 `nixpkgs`(unstable) → `pkgs`；需要更新的包用 `pkgs-unstable`（unstable-small）；需要稳的/兼容用 `pkgs-stable`（26.05）。
 - `vars/nixpkgs-config.nix`：`allowUnfree = true`、`permittedInsecurePackages`（`openclaw-*`、`electron-*`）。新增 insecure 包报错时来这里加。
@@ -452,7 +459,7 @@ bar、launcher、通知、锁屏、控制中心、电源菜单、剪贴板、doc
 | 文件 | 内容 | 落地 |
 | --- | --- | --- |
 | `dms-settings.nix` | 62 个 key，完整声明（`configVersion = 47`、`dockConfigs`、bar 布局…） | `~/.config/dms/settings.json`（HM 只读软链） |
-| `dms-session.nix` | 8 个 key（`monitorWallpapers`、`hiddenTrayIds`、`appOverrides`、锁屏摆放…），`configVersion = 8` | activation **一次性 seed** 到 `~/.local/state/dms/session.json`（存在则不覆盖） |
+| `dms-session.nix` | 8 个 key（`monitorWallpapers`、`hiddenTrayIds`、`appOverrides` 含微信的 `QT_IM_MODULE=fcitx`、锁屏摆放…），`configVersion = 8` | activation **一次性 seed** 到 `~/.local/state/dms/session.json`（存在则不覆盖） |
 | `dms-plugin-settings.nix` | 插件 settings（目前只有 `intervalCommand`） | `~/.config/dms/plugin_settings.json`（带 settings 的插件 → 只读） |
 
 - 改配置流程：GUI 里试 → `dms ipc call settings dump`（会话类用 `dumpSession`）→ 回填 nix → `just switch`。settings 只读是设计（§8.22）。
@@ -470,7 +477,7 @@ bar、launcher、通知、锁屏、控制中心、电源菜单、剪贴板、doc
 | --- | --- |
 | **加一个服务开关** | §4.5 五步；容器型参考 §4.3 + 在 `vars/containers.nix` 加镜像 |
 | **改某台机器的功能** | 只动 `outputs/x86_64-linux/hosts/<host>.nix` 的 `mymodules`/`myhome`；不要动通用模块 |
-| **加新主机** | `hosts/README.md` 全流程；补充：`hosts/<n>/modules/default.nix` 必需、`home/` 可选；`vars/networking.nix` 加 IP；host key 加入 `nixos-secrets/secrets.nix` 并 rekey；总装单 `name` 必须等于 hostname |
+| **加新主机** | `hosts/README.md` 全流程；补充：`hosts/<n>/modules/default.nix` 必需、`home/` 可选；`vars/networking.nix` 加 IP；仅将 host 公钥加入 `nixos-secrets/secrets.nix` 并 rekey；总装单 `name` 必须等于 hostname |
 | **弃用主机** | 注释总装单 `tags` 里的 `"all"`/`"vps"`（保留文件可单独构建） |
 | **加自定义包** | `packages/<name>/default.nix` + 在 `packages/default.nix` 注册；临时包直接 `pkgs.callPackage` |
 | **更新容器镜像** | `./scripts/update_containers.sh`（skopeo 写回 digest）→ 对应主机 eval/diff（§7.1）→ `just switch`（本机）或 `just col <tag>`（远程，§7.2） |
@@ -501,9 +508,8 @@ nix build .#nixosConfigurations.<host>.config.system.build.toplevel --dry-run --
 
 # —— 本机构建（不切换）——
 just preview            # nixos-rebuild build + nvd diff /run/current-system（分钟级，最常用）
-                        # 注意：`just preview` 只针对当前 hostname（rog-ga502）；给别的主机看变化用下面的显式路径
-nix build "path:$PWD#nixosConfigurations.<host>.config.system.build.toplevel" --dry-run --no-link
-                        # 加 `path:$PWD` 前缀 = 按工作区评估（包含未 git add 的新文件），用于“文件刚写完先看看能不能 eval”
+                        # 其他主机用上面的显式 .#nixosConfigurations.<host> 目标；Git flake 看不到未入索引的新文件。
+                        # 不要用 path:$PWD 绕过 Git 过滤：即使是 dry-run，也可能把被忽略的私密 clone 复制进 Nix store。
 nix build .#iso         # 安装镜像
 nix build .#microvm-umy # microvm runner
 nix build .#packages.x86_64-linux.<pkg>
@@ -579,8 +585,9 @@ ssh <host> 'systemctl list-units --state=failed --plain'
 
 ### 7.4 验证纪律（没有 CI）
 
-- 没有 CI、没有 pre-commit hook、没有测试套件：**验证 = 你自己跑上面的命令**。
+- 没有 CI、没有 pre-commit hook、没有仓库级测试套件（`packages/find-no-remote/regression.py` 只验证该包）：**验证 = 你自己跑上面的命令**。
 - `warning: Git tree '...' is dirty` 是正常的。
+- `nvim-test` / `emacs-test` 仍引用旧 `home/base/tui/` 路径，并有删除用户配置的步骤，不是现行编辑器模块的验证命令。
 - `just test`（`nix eval .#evalTests`）**当前损坏**：`outputs/x86_64-linux/default.nix` 的 `evalTests` 被注释，而 `outputs/default.nix` 仍在读 `it.evalTests`。不要用它当验证。
 
 ---
@@ -624,8 +631,9 @@ ssh <host> 'systemctl list-units --state=failed --plain'
 
 ## 9. 参考
 
+- [docs/README.md](docs/README.md) — 项目文档导航
 - `README.md` — 组件总览与设计理念
 - `hosts/README.md` — 新主机接入步骤
 - `outputs/README.md` — flake 输出分层设计
-- `secrets/README.md` — agenix 使用、host key 分发、rekey
+- `secrets/README.md` — agenix 使用、主机公钥登记、rekey（私钥只在原机用于解密）
 - `modules/nixos/server/README.md` — 服务端口映射表

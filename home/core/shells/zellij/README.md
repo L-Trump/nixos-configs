@@ -11,12 +11,12 @@ to know the keybindings, which is very like the Neovim or helix.
 > old, I would recommend any users that do not have a experience with multiplexer to use zellij
 > instead of tmux.
 
-## Why use zellij as the default terminal environment?
+## Using Zellij across terminal emulators
 
-By auto start zellij on shell login, and exit the shell session on zellij exit, we can use zellij as
-the default terminal environment.
+Start a session with `zellij` or its `zj` alias. [This module](./default.nix) disables the Bash,
+Zsh and Fish integrations, so logging into a shell does not automatically start Zellij.
 
-By this way, We will only use the most basic features of the terminal
+Inside a session, we only use the most basic features of the terminal
 emulator(kitty/alacritty/wezterm/...), while most of the functions of terminal are provided by
 zellij. Thus we can easily switch to any terminal emulator without losing any key functions, and do
 not need to take care of the differences between different terminal emulators.
