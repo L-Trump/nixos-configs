@@ -1,7 +1,6 @@
 {
   lib,
   myvars,
-  options,
   ...
 }:
 with lib;
@@ -42,6 +41,8 @@ in
       niri.enable = mkEnableOption "Niri WM";
       game.enable = mkEnableOption "Games";
       keyremap.enable = mkEnableOption "Remap capslock and escape";
+      fhs.enable = mkEnableOption "the `fhs` command (buildFHSEnv) for running non-NixOS binaries";
+      wireshark.enable = mkEnableOption "wireshark (capture tools + setcap dumpcap)";
       remote-desktop = {
         sunshine.enable = mkEnableOption "Enable sunshine remote desktop";
         rustdesk.enable = mkEnableOption "RustDesk remote desktop (unattended Wayland build, DRM/KMS capture)";

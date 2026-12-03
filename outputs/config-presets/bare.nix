@@ -17,6 +17,8 @@
       niri.enable = false;
       game.enable = false;
       keyremap.enable = false;
+      fhs.enable = false;
+      wireshark.enable = false;
       remote-desktop.sunshine.enable = false;
       remote-desktop.rustdesk.enable = false;
     };

@@ -21,6 +21,7 @@ in
       pi-coding-agent
       grok-bot-cli
       yt-dlp
+      visidata
       pandoc
       mermaid-cli
       # Docs lookup CLI behind the find-docs skill (agents/skills/find-docs). The skill's flags are

@@ -26,14 +26,14 @@
     sqlite
 
     # spreadsheets / data files: interactive viewer for csv, xlsx, tsv, json, sqlite
-    visidata
+    # visidata
 
     # embedded development
     minicom
 
     # ai related
     # pkgs-unstable.python312Packages.huggingface-hub # huggingface-cli
-    yt-dlp # youtube/bilibili/soundcloud/... video/music downloader
+    # yt-dlp # youtube/bilibili/soundcloud/... video/music downloader
 
     # misc
     # pkgs-unstable.devbox

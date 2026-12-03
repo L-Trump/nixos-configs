@@ -17,6 +17,10 @@ let
     ''
   );
   nvidia-package = config.boot.kernelPackages.nvidiaPackages.latest;
+  # nixpkgs without cudaSupport
+  officialPkgs = import inputs.nixpkgs {
+    inherit (pkgs.stdenv.hostPlatform) system;
+  };
   # nvidia-package = config.boot.kernelPackages.nvidiaPackages.mkDriver {
   #   version = "590.48.01";
   #   sha256_64bit = "sha256-ueL4BpN4FDHMh/TNKRCeEz3Oy1ClDWto1LO/LWlr1ok=";
@@ -81,17 +85,21 @@ in
   nixpkgs.config.cudaSupport = true;
 
   nixpkgs.overlays = [
-    (_: super: {
-      blender = super.blender.override {
+    (_: prev: {
+      # firefox without cudaSupport save ~4GB space
+      buildMozillaMach =
+        opts:
+        prev.callPackage (import "${prev.path}/pkgs/build-support/build-mozilla-mach/default.nix" opts) {
+          onnxruntime = officialPkgs.onnxruntime;
+        };
+
+      blender = prev.blender.override {
         # https://nixos.org/manual/nixpkgs/unstable/#opt-cudaSupport
         cudaSupport = true;
         waylandSupport = true;
       };
-      # onnxruntime = super.onnxruntime.override {
-      #   cudaSupport = false;
-      # };
 
-      # ffmpeg-full = super.ffmpeg-full.override {
+      # ffmpeg-full = prev.ffmpeg-full.override {
       #   withNvcodec = true;
       # };
     })

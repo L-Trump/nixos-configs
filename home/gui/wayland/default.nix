@@ -36,7 +36,6 @@ in
       slurp
       swappy
       acpi
-      mpvpaper
       xrdb
     ];
   };

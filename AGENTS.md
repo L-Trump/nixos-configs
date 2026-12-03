@@ -101,7 +101,7 @@ nix eval .#nixosConfigurations --apply builtins.attrNames --json   # 确认所�
 | `modules/options.nix` | **NixOS 开关总表** `mymodules.*` | 新增 NixOS 功能开关 |
 | `modules/base/` | 全主机：nix settings（缓存/registry）、overlays、通用 CLI 包与用户 | 系统包、nix 配置、authorizedKeys |
 | `modules/nixos/base/` | core(grub)、packages(Linux 系统工具)、nix-settings(GC/NIX_PATH/comma)、i18n(时区/中文)、log、networking/{mdns,misc,firewall}.nix、security(sudo/u2f/CA)、auditd、trash、ssh、ttyd、user-group、virtualization(docker/qemu/microvm)、zram | 基础系统行为 |
-| `modules/nixos/desktop/` | wayland(niri 系统层 + quickshell)、hardware(pipewire/打印/蓝牙)、fonts、fhs、networking/{clash,wireshark}.nix、remote-desktop(sunshine)、security(pinentry/polkit)、game、makima(数位板)、animeboot(grub+plymouth)、vpn(SJTU ipsec/forti) | 桌面系统层 |
+| `modules/nixos/desktop/` | wayland(niri 系统层 + quickshell)、hardware(pipewire/打印/蓝牙)、fonts、networking/clash.nix、remote-desktop(sunshine)、security(pinentry/polkit)、game、makima(数位板)、animeboot(grub+plymouth)、vpn(SJTU ipsec/forti)、**daily/**(fhs、wireshark、bitwarden，`mymodules.desktop.daily.enable` 才导入) | 桌面系统层 |
 | `modules/nixos/server/` | 各服务模块；**端口表见 `server/README.md`** | 服务端服务 |
 | `modules/nixos/containers/` | OCI(docker) 容器服务 + `oci_net` 网络与 `docker-compose-oci-root.target` | 容器化服务 |
 | `home/options.nix` | **HM 开关总表** `myhome.*` | 新增 HM 开关 |
@@ -303,11 +303,12 @@ in
 | 终端 | `home/gui/terminal/{kitty,alacritty}`、`home/core/shells/{fish,zellij,starship,...}` |
 | 自定义脚本 | `home/gui/scripts/bin/*` 由 `mkScriptsPackage` 打包（改脚本后要 `just switch` 生效） |
 | 网盘/代理 | `desktop/networking/clash.nix`（clash-verge-rev，tun+serviceMode）、`home/gui/daily/sync.nix`（syncthing；onedriver 已注释） |
+| daily 专属系统包 | `desktop/daily/`（fhs、wireshark、bitwarden-desktop）：整目录由 `mymodules.desktop.daily.enable` 决定是否导入，与 HM 侧 `home/gui/daily/`（`myhome.desktop.daily.enable`）对称；装机器材（`iso`）与 server 不导入 |
 | 远程桌面 | `desktop/remote-desktop.nix`：Sunshine 和 RustDesk 分别由 `mymodules.desktop.remote-desktop.{sunshine,rustdesk}.enable` 控制；RustDesk 打包细节见[包说明](packages/rustdesk-unattended-wayland/README.md) |
 | 校园 VPN | `desktop/vpn/`（strongswan/swanctl + fortivpn，脚本 `scripts/{sjtu-vpn,lab-vpn}`，密钥在私密仓库） |
 | 开机动画 | `desktop/animeboot/`（GRUB 主题 + plymouth，`mymodules.desktop.animeboot.enable`） |
 | 数位板 | `desktop/makima/`（配置在 `environment.etc."makima"`，服务默认 disabled） |
-| Windows 应用 | `desktop/fhs.nix`（buildFHSEnv `fhs`）、flatpak/appimage 支持 |
+| Windows 应用 | `desktop/daily/fhs.nix`（buildFHSEnv `fhs` + nix-ld，只在 `mymodules.desktop.daily.enable` 时导入：daily 预设开，bare/server/installer 关）、flatpak/appimage 支持 |
 | 浏览器/播放器 | `home/gui/browsers.nix` 配 Chrome（不启用 chrome:// 扩展参数），`home/gui/daily/browsers.nix` 装 Firefox；`home/gui/daily/go-musicfox/` 通过 `mpv-musicfox` 禁用 mpv 脚本，不影响独立运行的 mpv |
 | 会议/聊天 | `home/gui/daily/wemeet/`、`home/gui/daily/chats.nix`（腾讯会议 xwayland+openbox 兼容层） |
 

@@ -1,7 +1,15 @@
-{ pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+let
+  cfg = config.mymodules.desktop.fhs;
+in
 {
   # FHS environment, flatpak, appImage, etc.
-  environment.systemPackages = [
+  environment.systemPackages = lib.optionals cfg.enable [
     # create a fhs environment by command `fhs`, so we can run non-nixos packages in nixos!
     (
       let

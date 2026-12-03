@@ -2,15 +2,37 @@
 # your system. Help is available in the configuration.nix(5) man page, on
 # https://search.nixos.org/options and in the NixOS manual (`nixos-help`).
 {
-  config,
-  mylib,
-  pkgs,
+  lib,
+  myvars,
   inputs,
   ...
 }:
 {
-  # Use the systemd-boot EFI boot loader.
   networking.hostName = "iso"; # Define your hostname.
+
+  image.modules.iso = {
+    isoImage.makeEfiBootable = true; # boot from efi
+    isoImage.makeUsbBootable = true; # add isohybrid MBR，bootable with dd to usb disk
+  };
+
+  # shrink iso size
+  services.speechd.enable = false;
+  environment.etc."nix/inputs/nixpkgs".enable = false;
+  nix.registry.nixpkgs.flake = lib.mkForce null;
+  # registry point to online specefic commit
+  nix.registry.nixpkgs.to = lib.mkForce {
+    type = "github";
+    owner = "NixOS";
+    repo = "nixpkgs";
+    rev = inputs.nixpkgs.rev;
+  };
+  nix.nixPath = lib.mkOverride 10 [ ];
+  nix.settings.nix-path = lib.mkOverride 10 "nixpkgs=flake:nixpkgs";
+  home-manager.users.${myvars.username} = {
+    programs.mpv.enable = lib.mkForce false;
+    nix.registry = lib.mkForce { };
+  };
+
   # Pick only one of the below networking options.
   # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
   networking.networkmanager.enable = true; # Easiest to use and most distros use this by default.

@@ -14,6 +14,8 @@ lib.recursiveUpdate bare {
       niri.enable = true;
       game.enable = false;
       keyremap.enable = true;
+      fhs.enable = true;
+      wireshark.enable = true;
       remote-desktop.sunshine.enable = true;
       remote-desktop.rustdesk.enable = true;
     };
