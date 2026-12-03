@@ -134,6 +134,7 @@ in
         ".config/Typora"
         ".config/pulse" # PulseAudio state
         ".config/rbw" # bitwarden accounts
+        ".config/rbw-agent" # bitwarden accounts for agent
         ".config/nnn" # NNN bookmarks
         ".config/fcitx5"
         ".config/vinput" # vinput-gui 写入的运行时状态：已装 provider、active_provider、scenes
