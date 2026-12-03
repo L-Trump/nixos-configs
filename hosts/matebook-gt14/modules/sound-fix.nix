@@ -1,8 +1,7 @@
 { pkgs, ... }:
 {
-  boot.kernelParams = [
-    "snd-intel-dspcfg.dsp_driver=1"
-  ];
+  # Legacy HDA fallback: restores analog audio but bypasses the digital mic.
+  # boot.kernelParams = [ "snd-intel-dspcfg.dsp_driver=1" ];
 
   hardware.firmware = with pkgs; [ sof-firmware ];
   # boot.extraModprobeConfig = ''
