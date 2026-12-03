@@ -1,0 +1,58 @@
+diff --git a/src/ipa/libipa/camera_sensor_helper.cpp b/src/ipa/libipa/camera_sensor_helper.cpp
+index 9457d62..b9e6914 100644
+--- a/src/ipa/libipa/camera_sensor_helper.cpp
++++ b/src/ipa/libipa/camera_sensor_helper.cpp
+@@ -508,6 +508,18 @@ public:
+ };
+ REGISTER_CAMERA_SENSOR_HELPER("gc05a2", CameraSensorHelperGc05a2)
+ 
++class CameraSensorHelperGc2607 : public CameraSensorHelper
++{
++public:
++	CameraSensorHelperGc2607()
++	{
++		/* The V4L2 gain code is nominally in units of 1/64. */
++		gain_ = AnalogueGainLinear{ 1, 0, 0, 64 };
++		blackLevel_ = 4096;
++	}
++};
++REGISTER_CAMERA_SENSOR_HELPER("gc2607", CameraSensorHelperGc2607)
++
+ class CameraSensorHelperGc08a3 : public CameraSensorHelper
+ {
+ public:
+diff --git a/src/ipa/simple/data/meson.build b/src/ipa/simple/data/meson.build
+index 92795ee..9d4a7c1 100644
+--- a/src/ipa/simple/data/meson.build
++++ b/src/ipa/simple/data/meson.build
+@@ -2,6 +2,7 @@
+ 
+ conf_files = files([
+     'uncalibrated.yaml',
++    'gc2607.yaml',
+ ])
+ 
+ # The install_dir must match the name from the IPAModuleInfo
+diff --git a/src/libcamera/sensor/camera_sensor_properties.cpp b/src/libcamera/sensor/camera_sensor_properties.cpp
+index 2804315..68bba9b 100644
+--- a/src/libcamera/sensor/camera_sensor_properties.cpp
++++ b/src/libcamera/sensor/camera_sensor_properties.cpp
+@@ -132,6 +132,18 @@ const CameraSensorProperties *CameraSensorProperties::get(const std::string &sen
+ 				.hblankDelay = 2
+ 			},
+ 		} },
++		{ "gc2607", {
++			.unitCellSize = { 1120, 1120 },
++			.testPatternModes = {},
++			.sensorDelays = {
++				/* Reference driver and vendor HAL: exposure/gain lag two frames. */
++				.exposureDelay = 2,
++				.gainDelay = 2,
++				/* Keep the default, unverified blanking delays. */
++				.vblankDelay = 2,
++				.hblankDelay = 2,
++			},
++		} },
+ 		{ "hi846", {
+ 			.unitCellSize = { 1120, 1120 },
+ 			.testPatternModes = {
