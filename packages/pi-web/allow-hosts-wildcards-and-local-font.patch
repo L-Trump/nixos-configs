@@ -1,0 +1,61 @@
+Two local changes on top of upstream pi-web v0.20.0 (identical hunks applied
+cleanly to v0.18.0; the two touched files did not change between the tags):
+
+* lib/request-security.ts: `PI_WEB_ALLOWED_HOSTS` entries gain `*` glob
+  support. Upstream compares the Host header hostname against each configured
+  entry with strict equality, so `*.example.com` never matches. The patched
+  comparator keeps the exact comparison first and falls back to a glob where
+  `*` matches any run of characters (dots included): `*.example.com` covers
+  `a.example.com` and `a.b.example.com` but not `example.com` itself, a bare
+  `*` allows any host, and entries without a star behave exactly as before.
+
+* app/layout.tsx: build the Noto Sans Mono face from `next/font/local` instead
+  of `next/font/google`. The Google loader downloads the font from
+  fonts.googleapis.com during `next build`, which the Nix sandbox blocks. The
+  derivation writes a subset woff2 of the same variable font to
+  `app/noto-sans-mono.woff2` in `postPatch`; the weight range must be declared
+  explicitly or a variable font is emitted as `font-weight: normal`.
+
+--- a/app/layout.tsx
++++ b/app/layout.tsx
+@@ -1,5 +1,5 @@
+ import type { Metadata, Viewport } from "next";
+-import { Noto_Sans_Mono } from "next/font/google";
++import localFont from "next/font/local";
+ import { PwaRegistration } from "@/components/PwaRegistration";
+ import { THEME_INIT_SCRIPT } from "@/lib/theme";
+ import "katex/dist/katex.min.css";
+@@ -8,8 +8,8 @@
+ import "./sidebar.css";
+ import "./sidebar-menu.css";
+ 
+-const notoSansMono = Noto_Sans_Mono({
+-  subsets: ["latin", "cyrillic"],
++const notoSansMono = localFont({
++  src: [{ path: "./noto-sans-mono.ttf", weight: "100 900", style: "normal" }],
+   variable: "--font-noto-mono",
+   display: "swap",
+ });
+--- a/lib/request-security.ts
++++ b/lib/request-security.ts
+@@ -117,9 +117,17 @@
+   if (!hostname) return false;
+   if (isLoopbackHostname(hostname) || isIP(hostname)) return true;
+ 
+-  return configuredHostnames.some(
+-    (configured) => normalizeConfiguredHostname(configured) === hostname,
+-  );
++  return configuredHostnames.some((configured) => {
++    const candidate = normalizeConfiguredHostname(configured);
++    if (candidate === null) return false;
++    if (candidate === hostname) return true;
++    if (!candidate.includes("*")) return false;
++    const pattern = candidate
++      .split("*")
++      .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
++      .join(".*");
++    return new RegExp(`^${pattern}$`).test(hostname);
++  });
+ }
+ 
+ /**
