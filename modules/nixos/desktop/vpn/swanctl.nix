@@ -15,10 +15,12 @@ let
   );
 in
 {
-  environment.systemPackages = [ strongswanPackage ];
-  services.strongswan-swanctl = {
-    enable = true;
-    package = strongswanPackage;
-    includes = [ config.age.secrets.swanctl-conf.path ];
+  config = lib.mkIf config.mymodules.desktop.vpn.sjtu.enable {
+    environment.systemPackages = [ strongswanPackage ];
+    services.strongswan-swanctl = {
+      enable = true;
+      package = strongswanPackage;
+      includes = [ config.age.secrets.swanctl-conf.path ];
+    };
   };
 }

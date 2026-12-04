@@ -43,6 +43,10 @@ in
       keyremap.enable = mkEnableOption "Remap capslock and escape";
       fhs.enable = mkEnableOption "the `fhs` command (buildFHSEnv) for running non-NixOS binaries";
       wireshark.enable = mkEnableOption "wireshark (capture tools + setcap dumpcap)";
+      vpn = {
+        lab.enable = mkEnableOption "Lab VPN (OpenFortiVPN)";
+        sjtu.enable = mkEnableOption "SJTU VPN (strongSwan)";
+      };
       remote-desktop = {
         sunshine.enable = mkEnableOption "Enable sunshine remote desktop";
         rustdesk.enable = mkEnableOption "RustDesk remote desktop (unattended Wayland build, DRM/KMS capture)";

@@ -16,6 +16,8 @@ lib.recursiveUpdate bare {
       keyremap.enable = true;
       fhs.enable = true;
       wireshark.enable = true;
+      vpn.lab.enable = true;
+      vpn.sjtu.enable = true;
       remote-desktop.sunshine.enable = true;
       remote-desktop.rustdesk.enable = true;
     };
