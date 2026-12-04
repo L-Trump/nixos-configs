@@ -7,6 +7,8 @@
   # config version is required for future config migration
   "configVersion" = 8;
   "perMonitorWallpaper" = true;
+  # Fallback for displays not listed in monitorWallpapers
+  "wallpaperPath" = "${inputs.mywallpapers}/Hazel/hazel_qu.png";
   "monitorWallpapers" = {
     "HDMI-A-1" = "${inputs.mywallpapers}/Hazel/hazel_sea.jpg";
     "DP-1" = "${inputs.mywallpapers}/Hazel/hazel_park.png";
