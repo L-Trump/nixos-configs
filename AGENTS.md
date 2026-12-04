@@ -186,6 +186,7 @@ flake.nix
 | `matebook-gt14` | `hosts/laptop-mbgt14.nix` ⚠️文件名≠hostname | 主笔电（daily preset + impermanence + nvidia/intel） | name |
 | `rog-ga502` | `hosts/rog-ga502.nix` | **本机**，旧笔电（daily + impermanence + nvidia + openclaw/openviking/openlist） | name |
 | `n100` | `hosts/n100.nix` | 家里 NUC / homelab（server preset + proxmox/qemu + docker + sub2api + xpipe-webtop + syncthing） | name, all, home |
+| `rhcg-lab-server` | `hosts/rhcg-lab-server.nix` | 实验室 Dell Vostro 3710（server preset + Niri/DMS + Pi Web + Docker/QEMU + Lab VPN） | name |
 | `microvm-umy` | `microvms/microvm-umy.nix` | 家庭 microvm guest（daily + `microvm.guest.enable`） | name |
 | `aliyun-vm-sh` | `hosts/aliyun-vm-sh.nix` | 阿里云上海（服务最全：rustdesk/nezha-server/vaultwarden/homepage/siyuan/rustical/ncm-api…） | name, vm-sh, all, vps |
 | `aliyun-vm-sh-qi` | `hosts/aliyun-vm-sh-qi.nix` | 阿里云上海轻量（siyuan/sub2api/novnc-websockify/juicefs + redis slave） | name, vm-sh-qi, all, vps |
@@ -280,7 +281,7 @@ in
 
 - **用户**：唯一普通用户 `myvars.username`(`ltrump`)，`initialHashedPassword` 来自私密 vars；属于 `wheel/docker/video/input/uinput/networkmanager/...`；**sudo 免密全权限**（`security.sudo.extraRules`）；root 的 authorized_keys 与用户相同（用于 colmena）。
 - **ssh**：`services.openssh` 默认 `PermitRootLogin = prohibit-password`；`programs.ssh = myvars.networking.ssh`（把 ltnet 主机的 Host 别名写进系统 ssh_config）。
-- **网络**：NetworkManager（桌面/VM 自配）、avahi(mDNS)、阿里/腾讯 NTP、nftables；**`networking.firewall.enable` 默认 `false`（mkDefault）**，只有 5 台公网 VPS 在 `hosts/<host>/modules/core.nix` 里显式改 true。家用机依赖路由器与 EasyTier 内网；不要假定服务都绑定回环或 EasyTier 地址，实际监听与防火墙放行分别核对，见[服务端口表](modules/nixos/server/README.md)。
+- **网络**：NetworkManager（桌面/VM 自配）、avahi(mDNS)、阿里/腾讯 NTP、nftables；**`networking.firewall.enable` 默认 `false`（mkDefault）**，按主机在 `hosts/<host>/modules/core.nix` 里显式开启。家用机依赖路由器与 EasyTier 内网；不要假定服务都绑定回环或 EasyTier 地址，实际监听与防火墙放行分别核对，见[服务端口表](modules/nixos/server/README.md)。
 - **安全**：Canokeys(ccid/udev/pam-u2f)、`security.pki.certificateFiles` 加 ltnet 自签 CA、gnupg agent、fuse/userAllowOther。
 - **审计**：`mymodules.security.audit.enable` 控制 `modules/nixos/base/auditd.nix`；server preset 开，bare/daily 关。
 - **ttyd**：只监听 `easytier.ltnet`（经 SDWAN 访问的 web 终端）。
@@ -302,10 +303,10 @@ in
 | 主题/外观 | `home/gui/appearance/{gtk,dconf,darkman,xsettingsd,cursors,eye-protection}`；darkman 仍是日/夜唯一权威，DMS 跟随 portal `color-scheme` |
 | 终端 | `home/gui/terminal/{kitty,alacritty}`、`home/core/shells/{fish,zellij,starship,...}` |
 | 自定义脚本 | `home/gui/scripts/bin/*` 由 `mkScriptsPackage` 打包（改脚本后要 `just switch` 生效） |
-| 网盘/代理 | `desktop/networking/clash.nix`（clash-verge-rev，tun+serviceMode）、`home/gui/daily/sync.nix`（syncthing；onedriver 已注释） |
+| 网盘/代理 | `desktop/networking/clash.nix`（clash-verge-rev，tun+serviceMode，防火墙信任本地 `Meta` TUN 接口）、`home/gui/daily/sync.nix`（syncthing；onedriver 已注释） |
 | daily 专属系统包 | `desktop/daily/`（fhs、wireshark、bitwarden-desktop）：整目录由 `mymodules.desktop.daily.enable` 决定是否导入，与 HM 侧 `home/gui/daily/`（`myhome.desktop.daily.enable`）对称；装机器材（`iso`）与 server 不导入 |
 | 远程桌面 | `desktop/remote-desktop.nix`：Sunshine 和 RustDesk 分别由 `mymodules.desktop.remote-desktop.{sunshine,rustdesk}.enable` 控制；RustDesk 打包细节见[包说明](packages/rustdesk-unattended-wayland/README.md) |
-| 校园 VPN | `desktop/vpn/`（strongswan/swanctl + fortivpn，脚本 `scripts/{sjtu-vpn,lab-vpn}`，密钥在私密仓库） |
+| 校园 VPN | `desktop/vpn/`，`mymodules.desktop.vpn.{sjtu,lab}.enable` 分别控制 strongSwan 与 OpenFortiVPN、各自脚本及密文；daily 均开启 |
 | 开机动画 | `desktop/animeboot/`（GRUB 主题 + plymouth，`mymodules.desktop.animeboot.enable`） |
 | 数位板 | `desktop/makima/`（配置在 `environment.etc."makima"`，服务默认 disabled） |
 | Windows 应用 | `desktop/daily/fhs.nix`（buildFHSEnv `fhs` + nix-ld，只在 `mymodules.desktop.daily.enable` 时导入：daily 预设开，bare/server/installer 关）、flatpak/appimage 支持 |
@@ -332,7 +333,7 @@ in
 `home/default.nix` → 总是 `options.nix + core/`；`myhome.tuiExtra.enable` → `tui/`；`myhome.desktop.enable` → `gui/`。
 
 - `home/core/`：`editors/{helix,neovim}.nix`、git、nix-settings（含 nix-index/comma、GC）、packages、security(gpg/scdaemon)、shells(fish + starship + zellij 等)、nnn/npm/pip。
-- `home/tui/`：`mail/`（aerc + offlineimap + imapnotify + notmuch，账号数据来自 `mysecrets/mail/account-data.nix`，密码用 passage）、`editors/lsp.nix`（`myhome.tuiExtra.lsp.lang` 按语言选工具，daily 选 `all`）、`dev-tools.nix`、`tuios/`（`myhome.tuiExtra.tuios.enable`，daily 开）、`agents/pi/`（`myhome.tuiExtra.pi.enable` 安装 `pi-coding-agent`；两台笔电另开 `myhome.tuiExtra.pi.pi-web.enable`）、`agents/openclaw/`（见下）。
+- `home/tui/`：`mail/`（aerc + offlineimap + imapnotify + notmuch，账号数据来自 `mysecrets/mail/account-data.nix`，密码用 passage）、`editors/lsp.nix`（`myhome.tuiExtra.lsp.lang` 按语言选工具，daily 选 `all`）、`dev-tools.nix`、`tuios/`（`myhome.tuiExtra.tuios.enable`，daily 开）、`agents/pi/`（`myhome.tuiExtra.pi.enable` 安装 `pi-coding-agent`；按主机另开 `myhome.tuiExtra.pi.pi-web.enable`）、`agents/openclaw/`（见下）。
 - `home/gui/`：见 §5.2。
 
 **openclaw（HM 侧）**：`home/tui/agents/openclaw/default.nix` 用 `inputs.nix-openclaw.homeManagerModules.openclaw`，把 `core/secrets/models/agents/ui/tools/channels/gateway/skills/plugins.nix` `mkMerge` 成 `programs.openclaw.config` → 渲染 `~/.openclaw/openclaw.json`；密钥经 `secrets/home/openclaw.nix` 的 `age.secrets.openclaw-secrets`（`mysecrets/openclaw/secrets.json.age`）注入 SecretRef provider。**home 侧是用户级配置；系统侧 `modules/nixos/server/openclaw.nix` 只负责 gateway 服务与 overlay（`mymodules.server.openclaw`）。**

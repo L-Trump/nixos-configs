@@ -13,6 +13,7 @@ Every Colmena node has its own name as a tag; the last column shows **additional
 | `matebook-gt14` | My main laptop, Huawei MateBook GT14 (2024) | `daily` | — |
 | `rog-ga502` | My old laptop, ASUS ROG Zephyrus G15 (2020, GA502IV) | `daily` | — |
 | `n100` | N100 NUC at home, my Proxmox homelab | `server` | `all`, `home` |
+| `rhcg-lab-server` | Dell Vostro 3710, lab server and agent workstation | `server` | — |
 | `aliyun-vm-sh` | Aliyun VM in Shanghai | `server` | `vm-sh`, `all`, `vps` |
 | `aliyun-vm-sh-qi` | Lightweight Aliyun VM in Shanghai | `server` | `vm-sh-qi`, `all`, `vps` |
 | `aliyun-vm-hk` | Aliyun VM in Hong Kong | `server` | `vm-hk`, `all`, `vps` |

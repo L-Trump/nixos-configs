@@ -4,9 +4,9 @@
   <img src="https://raw.githubusercontent.com/catppuccin/catppuccin/main/assets/palette/macchiato.png" alt="Catppuccin Macchiato palette" width="400" />
 </p>
 
-This is the Nix code that builds my laptops, home lab and cloud servers. The laptops run Niri with
-Dux Modular Shell (DMS); the servers share the same flake without pulling in a desktop. There are
-also outputs for a MicroVM guest and an installer ISO.
+This is the Nix code that builds my laptops, lab and cloud servers. My desktops run Niri with
+Dux Modular Shell (DMS); the servers share the same flake and enable a desktop only when needed.
+There are also outputs for a MicroVM guest and an installer ISO.
 
 The layout and documentation owe a lot to [Ryan4Yin's nix-config](https://github.com/ryan4yin/nix-config).
 If you're new to flakes, his [NixOS & Flakes Book](https://nixos-and-flakes.thiscute.world/nixos-with-flakes/introduction-to-flakes)
@@ -60,7 +60,7 @@ that make up `matebook-gt14`. From there:
 - [Dark mode](./home/gui/appearance/darkman.nix): darkman publishes the day/night preference; DMS follows it. See [how desktop settings are stored](./docs/desktop-state.md) before editing the generated files.
 - [WeMeet on Wayland](./home/gui/daily/wemeet/) and [AnimeBoot](./modules/nixos/desktop/animeboot/) (GRUB + Plymouth).
 - [Terminal mail](./home/tui/mail/): offlineimap syncs the mailbox, imapnotify watches for changes, and aerc reads it locally.
-- [Campus VPN](./modules/nixos/desktop/vpn/) on the laptops; [EasyTier and Tailscale](./modules/nixos/server/sdwan.nix) for the private network.
+- [Campus and lab VPN](./modules/nixos/desktop/vpn/); [EasyTier and Tailscale](./modules/nixos/server/sdwan.nix) for the private network.
 
 ## Checking a change
 
