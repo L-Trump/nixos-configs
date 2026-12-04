@@ -47,7 +47,7 @@ in
     # ignore_trash_mount() accepts the mount on sight. dirOpts.allowTrash
     # defaults to this value, so setting it once covers every users entry.
     # The overall design and its limits are documented at the top of
-    # modules/nixos/base/trash.nix.
+    # home/core/trash.nix.
     allowTrash = true;
     directories = [
       "/etc/NetworkManager/system-connections"
