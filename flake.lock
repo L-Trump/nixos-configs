@@ -184,6 +184,26 @@
         "type": "github"
       }
     },
+    "dms-privacy-manager": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796551241,
+        "narHash": "sha256-0FoTo5H2iWJ/hEFuiC2OxHP341pMleggLF3c9TmcXBA=",
+        "owner": "L-Trump",
+        "repo": "dms-privacy-manager",
+        "rev": "0820bf538d8e8f66c3eb0b743bafa97c9debeb9b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "L-Trump",
+        "repo": "dms-privacy-manager",
+        "type": "github"
+      }
+    },
     "dux-qt-base": {
       "inputs": {
         "nixpkgs": [
@@ -1264,6 +1284,7 @@
         "colmena": "colmena",
         "dms": "dms",
         "dms-plugin-registry": "dms-plugin-registry",
+        "dms-privacy-manager": "dms-privacy-manager",
         "fcitx5-vinput": "fcitx5-vinput",
         "haumea": "haumea",
         "home-manager": "home-manager",

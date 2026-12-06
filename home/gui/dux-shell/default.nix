@@ -8,6 +8,7 @@ let
   dmsSettings = import ./dms-settings.nix args;
   dmsSession = import ./dms-session.nix args;
   pluginSettings = import ./dms-plugin-settings.nix args;
+  privacyManager = inputs.dms-privacy-manager.packages.${pkgs.stdenv.hostPlatform.system}.plugin;
 in
 {
   imports = [
@@ -39,6 +40,11 @@ in
 
     # spotlight plugin for niri window search
     plugins.niriWindows.enable = true;
+    plugins.privacyManager = {
+      enable = true;
+      src = "${privacyManager}/share/dms/plugins/privacyManager";
+      settings.noTrigger = true;
+    };
     # interval command plugin
     plugins.intervalCommand = {
       enable = true;

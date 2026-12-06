@@ -316,8 +316,8 @@ in
 ### 5.3 服务端与容器（`modules/nixos/server` + `containers`）
 
 - **端口/服务对照**：`modules/nixos/server/README.md`（改端口要同步更新）。
-- **容器服务**（`containers/`）：nezha-server、immich-machine-learning、siyuan-server、cloudreve、rustdesk-api、xpipe-webtop、ncm-api、sub2api；镜像 `image@digest` 来自 `vars/containers.nix`；网络 `oci_net`；数据 `/data/docker/<name>`。
-- **原生服务**（`server/`）：caddy(反向代理，密文 Caddyfile 或私密仓库明文二选一)、cf-tunnel、easytier+tailscale(sdwan)、juicefs(+redis meta +S3/webdav 网关)、minio、vaultwarden、rustdesk-server、rustical(caldav)、homepage-dashboard、openlist、syncthing、backrest/duplicati/kopia(备份)、code-server、sshwifty、authentik、hubproxy、novnc-websockify、openclaw(gateway)、openviking-server、rhcg-site（实验室官网静态托管 + tar/token 上传口，**实现与 caddy 站点块都在私密仓库** `nixos-secrets/rhcg-site/`，公开仓库只有 `modules/nixos/server/rhcg-site.nix` 一句 import）。
+- **容器服务**（`containers/`）：nezha-server、immich-machine-learning、siyuan-server、cloudreve、xpipe-webtop、ncm-api、sub2api；镜像 `image@digest` 来自 `vars/containers.nix`；网络 `oci_net`；数据 `/data/docker/<name>`。
+- **原生服务**（`server/`）：caddy(反向代理，密文 Caddyfile 或私密仓库明文二选一)、cf-tunnel、easytier+tailscale(sdwan)、juicefs(+redis meta +S3/webdav 网关)、minio、vaultwarden、rustdesk-server、rustdesk-console、rustical(caldav)、homepage-dashboard、openlist、syncthing、backrest/duplicati/kopia(备份)、code-server、sshwifty、authentik、hubproxy、novnc-websockify、openclaw(gateway)、openviking-server、rhcg-site（实验室官网静态托管 + tar/token 上传口，**实现与 caddy 站点块都在私密仓库** `nixos-secrets/rhcg-site/`，公开仓库只有 `modules/nixos/server/rhcg-site.nix` 一句 import）。
 - **microvm**：`server/microvm.nix` 按 `rawcfg.microvm.{host,guest}.enable` 决定 import microvm 模块；宿主机 `virtualization.microvm.host.infras = [ "<guest>" ]` 消费 `microvm-infras.<guest>`；guest 的 `guest.isInfra` 控制走 infra 版（关闭 nixpkgs.config/auto-optimise-store）。**注意 `n100` 当前 host.enable = false，功能保留但未启用。**
 - **openviking-server**：`modules/nixos/server/openviking-server/default.nix`，监听 `127.0.0.1:1933`，数据目录 `~/.openviking`，配置来自 `age.secrets.openviking-server-config`。
 
@@ -352,8 +352,8 @@ in
 | minio | `minio-env` / `jfs-s3-env` | `minio/minio-<host>.env.age` / `minio-juicefs.env.age` |
 | sub2api | `sub2api-env` | `sub2api/sub2api.env.age` |
 | siyuan-server | `siyuan-server-env` | `siyuan-server/siyuan-<host>.env.age` |
+| rustdesk-server | `rustdesk-private-key` / `rustdesk-management-env` | `rustdesk-server/private.key.age`（身份私钥）、`rustdesk-server/management.env.age`（管理 token）；relay 等非凭据配置从同目录 `config.nix` 导入 |
 | vaultwarden | `vaultwarden-env` | `vaultwarden/vaultwarden.env.age` |
-| rustdesk-server | `hbbs-conf` | `rustdesk-server/hbbs-conf.ini.age` |
 | rustical | `rustical-env` | `rustical/rustical.env.age` |
 | nezha-agent | `nezha-agent-secret` | `nezha/agent-secret.age` |
 | kopia | `kopia-env` | `kopia/kopia.env.age` |
