@@ -33,7 +33,7 @@
       nezha-agent.enable = false;
       nezha-server.enable = false;
       rustdesk-server.enable = false;
-      rustdesk-api.enable = false;
+      rustdesk-console.enable = false;
       duplicati.enable = false;
       kopia-server.enable = false;
       backrest.enable = false;

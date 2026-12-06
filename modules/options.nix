@@ -66,7 +66,7 @@ in
       nezha-agent.enable = mkEnableOption "Enable nezha-monitor agent";
       nezha-server.enable = mkEnableOption "Enable nezha-monitor server";
       rustdesk-server.enable = mkEnableOption "Enable rustdesk server";
-      rustdesk-api.enable = mkEnableOption "Enable rustdesk api";
+      rustdesk-console.enable = mkEnableOption "Enable RustDesk Console API and web frontend";
       duplicati.enable = mkEnableOption "Enable duplicati backup tool";
       kopia-server.enable = mkEnableOption "Enable duplicati backup tool";
       backrest.enable = mkEnableOption "Enable backrest (restic) backup tool";

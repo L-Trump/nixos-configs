@@ -9,13 +9,13 @@ The modules in this directory configure services on my servers and desktops. Doc
 | easytier           | 0.0.0.0:11010–11012        | SD-WAN; RPC on localhost:15888      |
 | caddy              | Per-host Caddyfile         | Reverse proxy                       |
 | duplicati          | localhost:8200             | Backup UI                           |
-| homepage-dashboard | Port 8225                  | Dashboard; bind address not set here |
+| homepage-dashboard | localhost:8225             | Home dashboard                      |
 | redis-juicefs-meta | et-ip:6379                 | JuiceFS metadata                    |
 | juicefs-s3-gateway | 0.0.0.0:8260               | JuiceFS S3 gateway                  |
 | juicefs-webdav     | 0.0.0.0:8261               | JuiceFS WebDAV gateway              |
 | minio              | :9096 / :9097              | S3 API / console                    |
-| rustdesk-server     | Service configuration      | Signal and relay                    |
-| rustdesk-api        | Host network               | No Docker port mapping              |
+| rustdesk-server    | 0.0.0.0:21115–21119        | Rustdesk signal and relay           |
+| rustdesk-console   | 0.0.0.0:21114              | Rustdesk Web/API server             |
 | vaultwarden        | localhost:8222             | Password manager                    |
 | nezha-server       | et-ip/localhost:8008       | Nezha dashboard                     |
 | kopia              | localhost:51515            | Backup service                      |

@@ -628,10 +628,10 @@
     "mysecrets": {
       "flake": false,
       "locked": {
-        "lastModified": 1796388230,
-        "narHash": "sha256-32NPBjDGUimu4ewIpHzy60vO5GsvXX/etzoye9zDm7A=",
+        "lastModified": 1796552324,
+        "narHash": "sha256-BkvJgYNnDhhA8gue39L0l8eKOPYI1hegKld8a3n8nKU=",
         "ref": "refs/heads/master",
-        "rev": "12ed6312e79f23ab93e9aedc3854e09caf0a2847",
+        "rev": "6a4f602f3ecc2f107ee2085ccba245851dda58a9",
         "shallow": true,
         "type": "git",
         "url": "ssh://git@github.com/L-Trump/nixos-secrets.git"

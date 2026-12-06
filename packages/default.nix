@@ -22,6 +22,8 @@ in
   lceda-pro = pkgs.callPackage ./lceda-pro { };
 
   rustdesk-server-pro = pkgs.callPackage ./rustdesk-server-pro { };
+  rustdesk-server-databk = pkgs.callPackage ./rustdesk-server-databk { };
+  rustdesk-console = pkgs.callPackage ./rustdesk-console { };
 
   rustdesk-unattended-wayland = pkgs.callPackage ./rustdesk-unattended-wayland { };
 
