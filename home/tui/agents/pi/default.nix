@@ -24,6 +24,7 @@ in
       visidata
       pandoc
       mermaid-cli
+      poppler-utils
       # Docs lookup CLI behind the find-docs skill (agents/skills/find-docs). The skill's flags are
       # written against this package, not against upstream's npx instructions.
       # ctx7
