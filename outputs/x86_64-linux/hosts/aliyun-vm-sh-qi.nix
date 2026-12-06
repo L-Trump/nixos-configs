@@ -26,7 +26,7 @@ let
     server = {
       backrest.enable = true;
       siyuan-server.enable = true;
-      sub2api.enable = true;
+      sub2api.enable = false;
       novnc-websockify.enable = true;
       novnc-websockify.enableWeb = true;
       juicefs = {

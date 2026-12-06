@@ -16,6 +16,7 @@ let
   preset = mypresets.server;
   myconfigs.mymodules = lib.recursiveUpdate preset.mymodules {
     virtualization.qemu.enable = true;
+    server.sub2api.enable = true;
     desktop = {
       enable = true;
       niri.enable = true;

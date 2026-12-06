@@ -31,7 +31,7 @@ let
         # enableS3Gateway = true;
         enableWebdav = true;
       };
-      sub2api.enable = true;
+      sub2api.enable = false;
       authentik.enable = true;
       immich.machine-learning.enable = true;
       redis.juicefs-meta = {

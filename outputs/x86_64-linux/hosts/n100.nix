@@ -38,7 +38,7 @@ let
       xpipe-webtop.enable = true;
       backrest.enable = true;
       syncthing.enable = true;
-      sub2api.enable = true;
+      sub2api.enable = false;
     };
   };
   myconfigs.myhome = lib.recursiveUpdate preset.myhome {
