@@ -40,8 +40,8 @@
       inputbar-fg = "#c3bac6";
       statusbar-bg = "#beade9";
       statusbar-fg = "#c3bac6";
-      highlight-color = "#abe9b3";
-      highlight-active-color = "#96cdfb";
+      highlight-color = "rgba(171, 233, 179, 0.30)";
+      highlight-active-color = "rgba(150, 205, 251, 0.45)";
       default-bg = "#beade9";
       default-fg = "#c3bac6";
       recolor-lightcolor = "#1c1d2d";
