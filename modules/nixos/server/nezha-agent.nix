@@ -12,6 +12,7 @@ in
     settings = {
       server = "aliyun-vm-sh.ltnet:8008";
       disable_command_execute = false;
+      custom_ip_api = [ "https://ipinfo.io/ip" ];
     };
     genUuid = true;
     clientSecretFile = "${config.age.secrets.nezha-agent-secret.path}";

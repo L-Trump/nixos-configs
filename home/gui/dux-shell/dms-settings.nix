@@ -4,7 +4,7 @@
 }:
 {
   # config version is required for future config migration
-  "configVersion" = 47;
+  "configVersion" = 50;
   "dockConfigs" = [
     {
       "id" = "dock";
@@ -62,20 +62,52 @@
           "id" = "clipboard";
           "enabled" = false;
         }
-        "cpuUsage"
-        "memUsage"
+        {
+          "id" = "sysmon";
+          "enabled" = true;
+          "popout" = "processes";
+          "metrics" = [
+            {
+              "device" = "cpu";
+              "vals" = [ "usage" ];
+            }
+          ];
+        }
+        {
+          "id" = "sysmon";
+          "enabled" = true;
+          "popout" = "processes";
+          "metrics" = [
+            {
+              "device" = "memory";
+              "vals" = [ "used" ];
+            }
+          ];
+        }
         {
           "id" = "notificationButton";
           "enabled" = false;
         }
-        "battery"
+        {
+          "id" = "battery";
+          "enabled" = true;
+          "batteryStyle" = "icon";
+        }
         "controlCenterButton"
         {
-          "id" = "network_speed_monitor";
+          "id" = "sysmon";
           "enabled" = false;
-          "compactMode" = false;
-          "hideWhenIdle" = false;
           "overflowMode" = "section";
+          "popout" = "processes";
+          "metrics" = [
+            {
+              "device" = "net";
+              "vals" = [
+                "down"
+                "up"
+              ];
+            }
+          ];
         }
       ];
       "spacing" = 4;
@@ -97,7 +129,7 @@
       "maximizeWidgetIcons" = false;
       "maximizeWidgetText" = false;
       "widgetPadding" = 8;
-      "batteryColorMode" = "theme";
+      "batteryColorMode" = "lowcharging";
       "gothCornersEnabled" = false;
       "gothCornerRadiusOverride" = false;
       "gothCornerRadiusValue" = 12;

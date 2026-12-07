@@ -184,14 +184,14 @@ flake.nix
 | host (`nixosConfigurations`) | 总装单 | 角色 | colmena tags |
 | --- | --- | --- | --- |
 | `matebook-gt14` | `hosts/laptop-mbgt14.nix` ⚠️文件名≠hostname | 主笔电（daily preset + impermanence + nvidia/intel） | name |
-| `rog-ga502` | `hosts/rog-ga502.nix` | **本机**，旧笔电（daily + impermanence + nvidia + openclaw/openviking/openlist） | name |
-| `n100` | `hosts/n100.nix` | 家里 NUC / homelab（server preset + proxmox/qemu + docker + sub2api + xpipe-webtop + syncthing） | name, all, home |
-| `rhcg-lab-server` | `hosts/rhcg-lab-server.nix` | 实验室 Dell Vostro 3710（server preset + Niri/DMS + Pi Web + Docker/QEMU + Lab VPN） | name |
+| `rog-ga502` | `hosts/rog-ga502.nix` | **本机**，旧笔电（daily + impermanence + nvidia + openlist） | name |
+| `n100` | `hosts/n100.nix` | 家里 NUC / homelab（server preset + proxmox/qemu + docker + xpipe-webtop + syncthing） | name, all, home |
+| `rhcg-lab-server` | `hosts/rhcg-lab-server.nix` | 实验室 Dell Vostro 3710（server preset + Niri/DMS + Pi Web + Docker/QEMU + Lab VPN + sub2api） | name |
 | `microvm-umy` | `microvms/microvm-umy.nix` | 家庭 microvm guest（daily + `microvm.guest.enable`） | name |
 | `aliyun-vm-sh` | `hosts/aliyun-vm-sh.nix` | 阿里云上海（服务最全：rustdesk/nezha-server/vaultwarden/homepage/siyuan/rustical/ncm-api…） | name, vm-sh, all, vps |
-| `aliyun-vm-sh-qi` | `hosts/aliyun-vm-sh-qi.nix` | 阿里云上海轻量（siyuan/sub2api/novnc-websockify/juicefs + redis slave） | name, vm-sh-qi, all, vps |
+| `aliyun-vm-sh-qi` | `hosts/aliyun-vm-sh-qi.nix` | 阿里云上海轻量（siyuan/novnc-websockify/juicefs + redis slave；旧 sub2api 已迁移，线上是否下线见 td） | name, vm-sh-qi, all, vps |
 | `aliyun-vm-hk` | `hosts/aliyun-vm-hk.nix` | 阿里云香港（backrest + hubproxy） | name, vm-hk, all, vps |
-| `llyun-vm-jp` | `hosts/llyun-vm-jp.nix` | 浪浪云东京（backrest + hubproxy + openclaw） | name, vm-jp, all, vps |
+| `llyun-vm-jp` | `hosts/llyun-vm-jp.nix` | 浪浪云东京（backrest + hubproxy） | name, vm-jp, all, vps |
 | `iso` | `hosts/iso.nix` | 安装镜像（bare + niri）→ `nix build .#iso` | 无 |
 | 弃用/备用 | `chick-vm-cd` `gx-vm-js` `jcloud` `qfynat` `tencent-vm-jp` | 保留输出，但 `all`/`vps` tag 被注释 → 不进批量部署 | name(+注释) |
 
@@ -422,9 +422,9 @@ cd .. && just upp mysecrets                                    # 让本仓库锁
 
 - 新包通常在 `packages/<name>/default.nix` 写配方，在 `packages/default.nix` 显式注册。主机 `pkgs` 和独立 `packages.x86_64-linux` 输出都读这份索引，但独立输出不继承主机 overlay 和 nixpkgs 策略，见[打包指南](packages/README.md)。
 - `packages/find-no-remote/` 提供同名 `find` / `fd`：`modules/base/packages.nix` 与 `home/core/packages.nix` 都用 `lib.hiPrio` 安装，从挂载点外搜索时跳过网络/FUSE 挂载；不隔离本地私密目录。
-- 常用 patch 位点也在 `packages/default.nix`（如 `onnxruntime` 取 unstable、`siyuan/mcporter/wiliwili` 等 `# TODO wait upstream merge`）；`niri` 在那里被整体换成 `inputs.niri-flake` 的上游 main 构建（不再打 shm 补丁）。
+- 临时包覆盖及上游修复的移除条件见 `packages/default.nix`（例如 hadolint 暂取 `pkgs-unstable`，待主分支包含 nixpkgs#596044 后移除）；`niri` 在那里被整体换成 `inputs.niri-flake` 的上游 main 构建（不再打 shm 补丁）。
 - nixpkgs 分支：默认 `nixpkgs`(unstable) → `pkgs`；需要更新的包用 `pkgs-unstable`（unstable-small）；需要稳的/兼容用 `pkgs-stable`（26.05）。
-- `vars/nixpkgs-config.nix`：`allowUnfree = true`、`permittedInsecurePackages`（`openclaw-*`、`electron-*`）。新增 insecure 包报错时来这里加。
+- `vars/nixpkgs-config.nix`：`allowUnfree = true`、`permittedInsecurePackages`（特定旧版 Electron）与 Zotero 所需的 Firefox ESR 140 临时 `allowInsecurePredicate`。新增或移除豁免时先确认实际依赖。
 - substituters 在 `modules/base/nix-settings.nix`（USTC 镜像、nix-community、nixpkgs-update-cache、pi.cachix）与 `modules/nixos/desktop/wayland.nix`（niri-epireyn、nix-cache.duxlabs.dev）。
 
 ### 5.9 本地 input override（开发态）
@@ -460,7 +460,7 @@ bar、launcher、通知、锁屏、控制中心、电源菜单、剪贴板、doc
 
 | 文件 | 内容 | 落地 |
 | --- | --- | --- |
-| `dms-settings.nix` | 62 个 key，完整声明（`configVersion = 47`、`dockConfigs`、bar 布局…） | `~/.config/dms/settings.json`（HM 只读软链） |
+| `dms-settings.nix` | 62 个 key，完整声明（`configVersion = 50`、`dockConfigs`、bar 布局…） | `~/.config/dms/settings.json`（HM 只读软链） |
 | `dms-session.nix` | 8 个 key（`monitorWallpapers`、`hiddenTrayIds`、`appOverrides` 含微信的 `QT_IM_MODULE=fcitx`、锁屏摆放…），`configVersion = 8` | activation **一次性 seed** 到 `~/.local/state/dms/session.json`（存在则不覆盖） |
 | `dms-plugin-settings.nix` | 插件 settings（目前只有 `intervalCommand`） | `~/.config/dms/plugin_settings.json`（带 settings 的插件 → 只读） |
 
@@ -610,7 +610,7 @@ ssh <host> 'systemctl list-units --state=failed --plain'
 10. **`nixos-secrets/` 改了没生效** → 先确认锁定模式（`nix flake metadata | grep mysecrets`）：① `ssh://` 远端态：必须 commit+push+`just upp mysecrets`；② `file://` 本地态：commit 后 `nix flake update mysecrets` 即可（§5.6/§5.9）。两种模式下未 commit 的改动都不生效。
 11. **`flake.lock` 里的 `file:///home/ltrump/...`（mysecrets、nix-openclaw）是本地开发态 override**（§5.9），提交或复制到其他机器会直接坏掉。
 12. **`n100` 的 microvm host 当前关闭**；`iso`/弃用主机不在 colmena `@all`。
-13. **`pkgs-unstable`/`pkgs-stable` 与主 nixpkgs 版本不同**，混用时注意依赖版本冲突（尤其 CUDA/onnxruntime 有专门处理）。
+13. **`pkgs-unstable`/`pkgs-stable` 与主 nixpkgs 版本不同**，混用时注意依赖版本冲突。
 14. 本机 = `rog-ga502`：`just switch` 只影响它；给别的机器"构建"与"部署"是两回事（见 §7.1/§7.2）。
 15. **`.todos/`（td 数据）是机器本地状态**，已 gitignore。里面的 issue 不随仓库同步，别的机器 clone 下来是空的——别把"td 里应该有这条"当成交接依据，也别 `git add -f` 它（与 §8.11 的 `file:///` override 同类问题）。
 16. **colmena 的 CLI 与 flake input 必须同源**：colmena ≥ 0.5 只认 `colmenaHive` 输出（schema `v0.5`，由 `colmena.lib.makeHive` 生成），CLI 启动时断言 `__schema` 版本。因此 `flake.nix` 的 `colmena` input 跟 main，CLI 也一律从该 input 取（`packages.colmena` → `just shell`；`home/tui/dev-tools.nix` → 用户 PATH），**不要装 nixpkgs 的 `pkgs.colmena`**（那是独立的版本流，会漂移）。升级就是 `just upp colmena` 一步，schema 与 CLI 自动同步。应急回退：`colmena apply --legacy-flake-eval ...`，但**只在工作树干净时可用**——dirty 树上 nix 拒写 assets flake 的 lock（`Use '--allow-dirty-locks'`），会报 `cannot update unlocked flake input 'hive' in pure mode`。
@@ -622,7 +622,7 @@ ssh <host> 'systemctl list-units --state=failed --plain'
 20. **`Activation failed` ≠ 没生效**：新 generation 往往已切换、新 unit 已启动。先看
     `/nix/var/nix/profiles/system` 和 `systemctl list-units --state=failed` 再决定动作；挂载类 unit
     （`requires=easytier-ltnet`）超时常常下一轮激活就自愈（§7.2）。
-21. **DMS 的 `configVersion` 必须手写**（settings=47、session=8）：settings 缺这个键会被当成"当前版本"（跳过迁移），session 缺会被当成 0（每次启动都跑迁移）。`just upp dms` 后若上游 bump 了版本，这两个数字和迁移涉及的键要同步更新。
+21. **DMS 的 `configVersion` 必须手写**（settings=50、session=8）：settings 缺这个键会被当成"当前版本"（跳过迁移），session 缺会被当成 0（每次启动都跑迁移）。`just upp dms` 后若上游 bump 了版本，这两个数字和迁移涉及的键要同步更新。
 22. **`settings` 非空 → `~/.config/dms/settings.json` 是只读软链**（设计如此）：设置页里改什么都不落盘，UI 会提示只读。改配置 = GUI 试 → `dms ipc call settings dump` → 回填 `dms-settings.nix`。`session.json` 相反，它由 DMS 自由写，只在文件不存在时由 activation seed 一次。
 23. **`dockConfigs` 要显式写 `enabled = false`**：spec 默认 `enabled = true`，漏掉这个 key 会直接冒出 dock。
 24. **DMS 的三处 `--replace-fail` 补丁**：升级 `dms` 后若上游改了 `SessionService.qml` 的自定义键导出、`PowerMenuContent.qml` 的 `actionNeedsConfirm`、`DBarBody.qml` 的 `fullscreenAutoHide`，构建会直接失败——按报错找新锚点，不要改成 `--replace` 绕过。

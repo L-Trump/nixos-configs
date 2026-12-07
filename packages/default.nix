@@ -21,7 +21,6 @@ in
 
   lceda-pro = pkgs.callPackage ./lceda-pro { };
 
-  rustdesk-server-pro = pkgs.callPackage ./rustdesk-server-pro { };
   rustdesk-server-databk = pkgs.callPackage ./rustdesk-server-databk { };
   rustdesk-console = pkgs.callPackage ./rustdesk-console { };
 
@@ -48,13 +47,14 @@ in
 
   hdc = pkgs.callPackage ./hdc { };
 
-  sidecar = pkgs.callPackage ./sidecar { };
-
   td = pkgs.callPackage ./td { };
 
   grok-bot-cli = pkgs.callPackage ./grok-bot-cli { };
 
   workbuddy = pkgs.nur.repos.MCSeekeri.workbuddy;
+
+  # TODO: Remove once nixos-unstable includes the GHC 9.12 build fix (nixpkgs#596044).
+  hadolint = pkgs-unstable.hadolint;
 
   # intel-graphics-compiler =  pkgs-unstable.intel-graphics-compiler;
   # linuxPackages_latest = pkgs.linuxPackages_latest.extend (_: prev: {

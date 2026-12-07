@@ -6,10 +6,10 @@
 }:
 let
   pname = "hokit";
-  version = "1.8.9";
+  version = "2.0.3";
   src = fetchurl {
     url = "https://github.com/yabi-zzh/HoKit/releases/download/v${version}/HoKit-linux-x86_64-${version}.AppImage";
-    hash = "sha256-8PWJfVNCadNuiSp6jGwRcUin5ht7TRyax9GK/pd96fo=";
+    hash = "sha256-ge7L6tonElcqfA+TY1/CvL1TnpHrvJ5NMCVSGZDRS7k=";
   };
   # AppImage 内部 squashfs 未给 resources/assets/tools/ 下的二进制可执行位
   # （hdc、jre 全都没 +x），导致 hdc 无法启动、java 相关的 HAP 签名/重签也会失败；

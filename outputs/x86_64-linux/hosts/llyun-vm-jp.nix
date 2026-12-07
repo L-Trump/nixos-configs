@@ -26,14 +26,14 @@ let
     server = {
       backrest.enable = true;
       hubproxy.enable = true;
-      openclaw.enable = true;
+      openclaw.enable = false;
       sub2api.enable = false;
     };
   };
   myconfigs.myhome = lib.recursiveUpdate preset.myhome {
     tuiExtra = {
       enable = true;
-      openclaw.enable = true;
+      openclaw.enable = false;
     };
   };
   modules = {

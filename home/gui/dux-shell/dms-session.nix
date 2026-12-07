@@ -19,6 +19,7 @@
     "nm-applet"
     "blueman"
     "udiskie"
+    "Bitwarden_status_icon_1"
   ];
   "locale" = "zh_CN";
   "appOverrides" = {

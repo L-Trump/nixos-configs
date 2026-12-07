@@ -20,7 +20,7 @@
 #   - Electron < 44 还要给 ANGLE（libEGL/libGLESv2）单独设 rpath。
 #
 # 升级版本（厂商会不断发新版 zip，旧版文件保留、可继续下载）：
-#   1. 试探下一个版本还在不在（403 = 不存在；2026-10-31 实测 4.1.93 是当前最新，4.1.94 起 403）：
+#   1. 试探下一个版本还在不在（403 = 不存在）：
 #      curl -sL -r0-3 -o /dev/null -w '%{http_code}\n' \
 #        https://image.lceda.cn/files/lceda-pro-linux-x64-<ver>.zip
 #   2. 取 hash：
@@ -92,7 +92,7 @@
 }:
 
 let
-  version = "4.1.93";
+  version = "4.1.126";
 
   # 与 nixpkgs electron_*-bin 的 electronLibPath 保持一致
   electronLibPath = lib.makeLibraryPath [
@@ -151,7 +151,7 @@ stdenv.mkDerivation (finalAttrs: {
 
   src = fetchurl {
     url = "https://image.lceda.cn/files/lceda-pro-linux-x64-${finalAttrs.version}.zip";
-    hash = "sha256-GDWpjMWJRSKdMT6HnXhfoDjcLRCoXqShmYkk5tz1+Pk=";
+    hash = "sha256-DM/huk8jtN2DWatRUGyxtRlTZgB1zbXsjV8uv1gkErU=";
   };
 
   nativeBuildInputs = [

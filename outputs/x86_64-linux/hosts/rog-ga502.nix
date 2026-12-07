@@ -24,14 +24,14 @@ let
       backrest.enable = true;
       openlist.enable = true;
       nezha-agent.enable = true;
-      openclaw.enable = true;
+      openclaw.enable = false;
       openviking-server.enable = false;
       sub2api.enable = false;
     };
   };
   myconfigs.myhome = lib.recursiveUpdate preset.myhome {
     tuiExtra = {
-      openclaw.enable = true;
+      openclaw.enable = false;
       pi.pi-web.enable = true;
     };
   };

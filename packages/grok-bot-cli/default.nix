@@ -9,32 +9,20 @@
 
 buildNpmPackage rec {
   pname = "grok-bot-cli";
-  version = "0.12.4";
+  version = "0.12.5";
 
   # Build from the git tag: only the git tree ships `package-lock.json`.
   src = fetchFromGitHub {
     owner = "ScriptedAlchemy";
     repo = "grok-bot-cli";
     rev = "v${version}";
-    hash = "sha256-gdG3oEVI1v6MKHRZsV4ZmXnbfGYeYKOTWmjs7st38sE=";
+    hash = "sha256-6eU6qm+OmevLcNvcBIflhtJ5Anz59vYwFD8Hqk0j/sA=";
   };
 
-  npmDepsHash = "sha256-0cKl12Aj+ar/YXBTESMsB88XLc/zr4attAzIRHygAhI=";
+  npmDepsHash = "sha256-U6RnC4YNR7J1NJ9USJOawvY7hgi46d/Z/LicQcU3BYs=";
   npmDepsFetcherVersion = 2;
 
   patches = [
-    # TODO wait upstream merge https://github.com/ScriptedAlchemy/grok-bot-cli/pull/145
-    # (supersedes #143). Accepts the desktop app's v3 gateway-descriptor.json and,
-    # when the descriptor/route is missing, reconnects via the active account in
-    # sand-secrets.json (Safe Storage decrypt + EnsureSandBox). Vendored src/ +
-    # README part only (artifact/, .changeset/, test/ dropped: `agent-bundle
-    # build` regenerates dist/ from src here). Applies cleanly on v0.12.4.
-    ./gateway-route-fallback-pr145.patch
-    # Local: the PR only auto-detects the app version (x-cursor-client-version
-    # for EnsureSandBox) on macOS; Linux would send 0.20.0, which the backend
-    # rejects. Read appVersion from <XDG_CONFIG_HOME>/Grok Bot/desktop-status.json
-    # instead. SAND_CLIENT_VERSION still overrides.
-    ./linux-app-version.patch
     # Local: preserve optional live runtime state in JSON agent summaries.
     ./runtime-state.patch
   ];
