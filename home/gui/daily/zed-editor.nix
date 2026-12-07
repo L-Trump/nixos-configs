@@ -7,6 +7,103 @@
   programs.zed-editor = {
     enable = true;
     mutableUserSettings = true;
+    # Keep keymap.json editable in Zed; Home Manager seeds/merges these bindings.
+    mutableUserKeymaps = true;
+    userKeymaps = [
+      {
+        context = "Workspace";
+        bindings = {
+          "alt-t" = [
+            "task::Rerun"
+            { reevaluate_context = true; }
+          ];
+        };
+      }
+      {
+        context = "Editor && (vim_mode == helix_normal || vim_mode == helix_select) && !menu && !BufferSearchBar";
+        bindings = {
+          "shift-s" = [
+            "editor::SplitSelectionIntoLines"
+            { keep_selections = true; }
+          ];
+          "space h" = "editor::FindAllReferences";
+          "space shift-d" = "diagnostics::Deploy";
+          "space shift-c" = "editor::ToggleBlockComments";
+          "space shift-y" = "editor::Copy";
+          "space ?" = "command_palette::Toggle";
+          "space '" = "workspace::ReopenLastPicker";
+          "space g" = "git_panel::ToggleFocus";
+          "space shift-e" = "pane::RevealInProjectPanel";
+          "space q" = "pane::CloseActiveItem";
+          "space x" = "pane::CloseActiveItem";
+          "g f" = "file_finder::Toggle";
+          "g |" = "vim::GoToColumn";
+          "z z" = "editor::ScrollCursorCenter";
+          "z t" = "editor::ScrollCursorTop";
+          "z b" = "editor::ScrollCursorBottom";
+          "z m" = "editor::ScrollCursorCenter";
+          "z j" = "vim::ScrollDown";
+          "z k" = "vim::ScrollUp";
+          "&" = "editor::AlignSelections";
+          "(" = "editor::RotateSelectionsBackward";
+          ")" = "editor::RotateSelectionsForward";
+          "ctrl-shift-o" = "pane::GoBack";
+          "space w" = "workspace::Save";
+          "space w v" = null;
+          "space w s" = null;
+          "space w h" = null;
+          "space w j" = null;
+          "space w k" = null;
+          "space w l" = null;
+          "space w q" = null;
+          "space w r" = null;
+          "space w d" = null;
+          "ctrl-w" = null;
+          "ctrl-w s" = "pane::SplitDown";
+          "ctrl-w v" = "pane::SplitRight";
+          "ctrl-w q" = "pane::CloseActiveItem";
+          "ctrl-w h" = "workspace::ActivatePaneLeft";
+          "ctrl-w j" = "workspace::ActivatePaneDown";
+          "ctrl-w k" = "workspace::ActivatePaneUp";
+          "ctrl-w l" = "workspace::ActivatePaneRight";
+          "ctrl-shift-h" = "workspace::SwapPaneLeft";
+          "ctrl-shift-j" = "workspace::SwapPaneDown";
+          "ctrl-shift-k" = "workspace::SwapPaneUp";
+          "ctrl-shift-l" = "workspace::SwapPaneRight";
+        };
+      }
+      {
+        context = "Editor && vim_mode == helix_normal && !menu && !BufferSearchBar";
+        bindings = {
+          "g j" = "editor::MoveLineDown";
+          "g k" = "editor::MoveLineUp";
+          "escape" = "vim::HelixCollapseSelection";
+        };
+      }
+      {
+        context = "Editor && vim_mode == helix_select && !menu && !BufferSearchBar";
+        bindings = {
+          "g j" = "editor::SelectDownByLines";
+          "g k" = "editor::SelectUpByLines";
+          "j" = [
+            "vim::Down"
+            { display_lines = true; }
+          ];
+          "down" = [
+            "vim::Down"
+            { display_lines = true; }
+          ];
+          "k" = [
+            "vim::Up"
+            { display_lines = true; }
+          ];
+          "up" = [
+            "vim::Up"
+            { display_lines = true; }
+          ];
+        };
+      }
+    ];
 
     userSettings = {
       # Language-specific settings
@@ -98,6 +195,7 @@
       ui_font_family = lib.mkDefault "Microsoft YaHei UI";
       ui_font_size = lib.mkDefault 16.0;
       buffer_font_family = lib.mkDefault "Source Code Pro";
+      buffer_font_fallbacks = lib.mkDefault [ "Microsoft YaHei" ];
       buffer_font_size = lib.mkDefault 14.0;
       agent_ui_font_size = lib.mkDefault 16.0;
       agent_buffer_font_size = lib.mkDefault 15.0;
