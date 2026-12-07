@@ -83,6 +83,7 @@
       mail.enable = false;
       lsp.enable = false;
       openclaw.enable = false;
+      agy-cli.enable = false;
       pi = {
         enable = false;
         pi-web.enable = false;

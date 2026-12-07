@@ -23,6 +23,7 @@ in
       enable = mkEnableOption "Extra TUI configs (mainly for developing)";
       mail.enable = mkEnableOption "E-Mail related";
       openclaw.enable = mkEnableOption "OpenClaw agent (via home-manager)";
+      agy-cli.enable = mkEnableOption "Antigravity CLI (agy)";
       pi = {
         enable = mkEnableOption "Pi agent (via home-manager)";
         pi-web.enable = mkEnableOption "pi-web (web UI for the pi coding agent)";

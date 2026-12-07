@@ -137,6 +137,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
     };
+    # CLI tools for AI agents
+    llm-agents = {
+      url = "github:numtide/llm-agents.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # OpenViking context database
     openviking = {
       url = "github:Daaboulex/openviking-nix";

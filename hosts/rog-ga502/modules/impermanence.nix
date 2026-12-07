@@ -210,6 +210,7 @@ in
         ".config/sidecar"
         ".config/Grok Bot"
         ".grokbot"
+        ".gemini"
 
         # cloud native
         {
