@@ -32,7 +32,7 @@ The modules in this directory configure services on my servers and desktops. Doc
 | sshwifty           | localhost:8182             | Web SSH client                      |
 | rustical           | localhost:6826             | DAV server                          |
 | code-server        | et-ip:6829                 | VS Code in the browser              |
-| sub2api            | et-ip/localhost:6835       | LLM API gateway; container port 8080 |
+| sub2api            | 0.0.0.0:6835               | LLM API gateway; container port 8080 |
 | novnc-websockify   | localhost:6884             | noVNC token relay                   |
 | rhcg-site-publish  | Private module             | Lab static site uploader            |
 | lab-cms            | Private module             | Lab CMS                             |

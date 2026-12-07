@@ -5,10 +5,8 @@
   ...
 }:
 let
-  inherit (config.networking) hostName;
   name = "sub2api";
   cfg = config.mymodules.server.sub2api;
-  et-ip = myvars.networking.hostsAddr.easytier."${hostName}".ipv4;
 
   container = myvars.containers.${name};
   image = "${container.image}@${container.digest}";
@@ -42,7 +40,7 @@ let
 in
 {
   config = lib.mkIf cfg.enable {
-    # networking.firewall.allowedTCPPorts = [3003];
+    networking.firewall.allowedTCPPorts = [ 6835 ];
     virtualisation.oci-containers.containers.${name} = {
       inherit image;
       environmentFiles = [
@@ -53,10 +51,7 @@ in
         TZ = "Asia/Shanghai";
         AUTO_SETUP = "true";
       };
-      ports = [
-        "127.0.0.1:6835:8080"
-        "${et-ip}:6835:8080"
-      ];
+      ports = [ "0.0.0.0:6835:8080" ];
       volumes = [
         "/data/docker/${name}/data:/data:rw"
       ];
