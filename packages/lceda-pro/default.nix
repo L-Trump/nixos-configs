@@ -40,7 +40,8 @@
 #     unpackPhase 会直接放弃，故 dontUnpack + 在 installPhase 里自己 unzip。
 #
 # 两个入口（v4.1.70+ 的同一个二进制既是 GUI 也是 CLI，见 libexec/lceda-pro/docs/cli-for-ai.md）：
-#   bin/lceda-pro       GUI：注入 --no-sandbox/ozone/wayland-ime 等 Electron 参数
+#   bin/lceda-pro       GUI：仅注入 --no-sandbox/--gtk-version=3；
+#                       v4.1.126 起会拒绝 --ozone-platform-hint/--enable-wayland-ime/--ozone-platform
 #   bin/lceda-pro-cli   CLI：不注入任何参数，否则子命令被挤到参数后面，
 #                       `lceda-pro doctor` 会变成 UNKNOWN_COMMAND: Unknown command: --no-sandbox
 # 另：resources/app 里的 node_sqlite3.node 是厂商原样打包的、没有 rpath，dlopen 时找不到
@@ -197,7 +198,7 @@ stdenv.mkDerivation (finalAttrs: {
   preFixup = ''
     makeWrapper "$out/libexec/lceda-pro/lceda-pro" $out/bin/lceda-pro \
       "''${gappsWrapperArgs[@]}" \
-      --add-flags "--no-sandbox --gtk-version=3 --ozone-platform-hint=auto --enable-wayland-ime" \
+      --add-flags "--no-sandbox --gtk-version=3" \
       --prefix PATH : "${lib.makeBinPath [ xdg-utils ]}"
 
     # CLI 入口：同一个可执行文件，但 makeWrapper 的 --add-flags 会插在用户参数**前面**，

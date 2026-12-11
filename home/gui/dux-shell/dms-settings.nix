@@ -4,7 +4,7 @@
 }:
 {
   # config version is required for future config migration
-  "configVersion" = 50;
+  "configVersion" = 51;
   "dockConfigs" = [
     {
       "id" = "dock";
@@ -108,6 +108,10 @@
               ];
             }
           ];
+        }
+        {
+          "id" = "input_method_name";
+          "enabled" = false;
         }
       ];
       "spacing" = 4;

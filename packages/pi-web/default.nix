@@ -31,7 +31,7 @@
 # freshly built bundle up without any manual copying.
 buildNpmPackage rec {
   pname = "pi-web";
-  version = "0.21.0";
+  version = "0.22.1";
 
   # Only the git tree ships `package-lock.json`, which `npmDepsHash` needs to pin
   # the dependency closure reproducibly.
@@ -39,10 +39,10 @@ buildNpmPackage rec {
     owner = "agegr";
     repo = "pi-web";
     rev = "v${version}";
-    hash = "sha256-PsSylxwoFcoo+kY7VH3sNNzCqLhCTvbpfnbMTsRIJfE=";
+    hash = "sha256-FoGFHIce6ohlHsFt6xpbeuTjW4VxfeEJP0tWGBEFnj0=";
   };
 
-  npmDepsHash = "sha256-ixSAnVSduT92SDrBgMlZRKTvta/lc+qUur/Ht1TAnYI=";
+  npmDepsHash = "sha256-x7EDjDdjQY2tXxT534oipaBAWDOE/pAaQqtf0E2FJmA=";
   npmDepsFetcherVersion = 2;
 
   npmDeps = fetchNpmDeps {

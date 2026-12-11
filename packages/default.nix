@@ -53,9 +53,6 @@ in
 
   workbuddy = pkgs.nur.repos.MCSeekeri.workbuddy;
 
-  # TODO: Remove once nixos-unstable includes the GHC 9.12 build fix (nixpkgs#596044).
-  hadolint = pkgs-unstable.hadolint;
-
   # intel-graphics-compiler =  pkgs-unstable.intel-graphics-compiler;
   # linuxPackages_latest = pkgs.linuxPackages_latest.extend (_: prev: {
   #   # ipu6-drivers = pkgs.linuxPackages_latest.callPackage ./ipu6-drivers {};

@@ -422,7 +422,7 @@ cd .. && just upp mysecrets                                    # 让本仓库锁
 
 - 新包通常在 `packages/<name>/default.nix` 写配方，在 `packages/default.nix` 显式注册。主机 `pkgs` 和独立 `packages.x86_64-linux` 输出都读这份索引，但独立输出不继承主机 overlay 和 nixpkgs 策略，见[打包指南](packages/README.md)。
 - `packages/find-no-remote/` 提供同名 `find` / `fd`：`modules/base/packages.nix` 与 `home/core/packages.nix` 都用 `lib.hiPrio` 安装，从挂载点外搜索时跳过网络/FUSE 挂载；不隔离本地私密目录。
-- 临时包覆盖及上游修复的移除条件见 `packages/default.nix`（例如 hadolint 暂取 `pkgs-unstable`，待主分支包含 nixpkgs#596044 后移除）；`niri` 在那里被整体换成 `inputs.niri-flake` 的上游 main 构建（不再打 shm 补丁）。
+- 临时包覆盖及上游修复的移除条件见 `packages/default.nix`；`niri` 在那里被整体换成 `inputs.niri-flake` 的上游 main 构建（不再打 shm 补丁）。
 - nixpkgs 分支：默认 `nixpkgs`(unstable) → `pkgs`；需要更新的包用 `pkgs-unstable`（unstable-small）；需要稳的/兼容用 `pkgs-stable`（26.05）。
 - `vars/nixpkgs-config.nix`：`allowUnfree = true`、`permittedInsecurePackages`（特定旧版 Electron）与 Zotero 所需的 Firefox ESR 140 临时 `allowInsecurePredicate`。新增或移除豁免时先确认实际依赖。
 - substituters 在 `modules/base/nix-settings.nix`（USTC 镜像、nix-community、nixpkgs-update-cache、pi.cachix）与 `modules/nixos/desktop/wayland.nix`（niri-epireyn、nix-cache.duxlabs.dev）。
@@ -460,7 +460,7 @@ bar、launcher、通知、锁屏、控制中心、电源菜单、剪贴板、doc
 
 | 文件 | 内容 | 落地 |
 | --- | --- | --- |
-| `dms-settings.nix` | 62 个 key，完整声明（`configVersion = 50`、`dockConfigs`、bar 布局…） | `~/.config/dms/settings.json`（HM 只读软链） |
+| `dms-settings.nix` | 62 个 key，完整声明（`configVersion = 51`、`dockConfigs`、bar 布局…） | `~/.config/dms/settings.json`（HM 只读软链） |
 | `dms-session.nix` | 8 个 key（`monitorWallpapers`、`hiddenTrayIds`、`appOverrides` 含微信的 `QT_IM_MODULE=fcitx`、锁屏摆放…），`configVersion = 8` | activation **一次性 seed** 到 `~/.local/state/dms/session.json`（存在则不覆盖） |
 | `dms-plugin-settings.nix` | 插件 settings（目前只有 `intervalCommand`） | `~/.config/dms/plugin_settings.json`（带 settings 的插件 → 只读） |
 
@@ -622,7 +622,7 @@ ssh <host> 'systemctl list-units --state=failed --plain'
 20. **`Activation failed` ≠ 没生效**：新 generation 往往已切换、新 unit 已启动。先看
     `/nix/var/nix/profiles/system` 和 `systemctl list-units --state=failed` 再决定动作；挂载类 unit
     （`requires=easytier-ltnet`）超时常常下一轮激活就自愈（§7.2）。
-21. **DMS 的 `configVersion` 必须手写**（settings=50、session=8）：settings 缺这个键会被当成"当前版本"（跳过迁移），session 缺会被当成 0（每次启动都跑迁移）。`just upp dms` 后若上游 bump 了版本，这两个数字和迁移涉及的键要同步更新。
+21. **DMS 的 `configVersion` 必须手写**（settings=51、session=8）：settings 缺这个键会被当成"当前版本"（跳过迁移），session 缺会被当成 0（每次启动都跑迁移）。`just upp dms` 后若上游 bump 了版本，这两个数字和迁移涉及的键要同步更新。
 22. **`settings` 非空 → `~/.config/dms/settings.json` 是只读软链**（设计如此）：设置页里改什么都不落盘，UI 会提示只读。改配置 = GUI 试 → `dms ipc call settings dump` → 回填 `dms-settings.nix`。`session.json` 相反，它由 DMS 自由写，只在文件不存在时由 activation seed 一次。
 23. **`dockConfigs` 要显式写 `enabled = false`**：spec 默认 `enabled = true`，漏掉这个 key 会直接冒出 dock。
 24. **DMS 的三处 `--replace-fail` 补丁**：升级 `dms` 后若上游改了 `SessionService.qml` 的自定义键导出、`PowerMenuContent.qml` 的 `actionNeedsConfirm`、`DBarBody.qml` 的 `fullscreenAutoHide`，构建会直接失败——按报错找新锚点，不要改成 `--replace` 绕过。

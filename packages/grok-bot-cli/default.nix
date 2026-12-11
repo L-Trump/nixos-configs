@@ -19,7 +19,7 @@ buildNpmPackage rec {
     hash = "sha256-6eU6qm+OmevLcNvcBIflhtJ5Anz59vYwFD8Hqk0j/sA=";
   };
 
-  npmDepsHash = "sha256-U6RnC4YNR7J1NJ9USJOawvY7hgi46d/Z/LicQcU3BYs=";
+  npmDepsHash = "sha256-Oaon+GAR6ahAqf0i1983bgB5yOkp4CFM4BprZZgwK+E=";
   npmDepsFetcherVersion = 2;
 
   patches = [
