@@ -159,7 +159,7 @@ flake.nix
 | `mylib` | `relativeToRoot`、`scanPaths`、`toKDL`、`nixosSystem`、`colmenaSystem`、`microvmInfra` |
 | `myvars` | 见术语表 |
 | `pkgs` / `nixpkgs` | 主 nixpkgs（含本仓库 overlay） |
-| `pkgs-unstable` / `pkgs-stable` | `nixos-unstable-small` 与 `nixos-26.05` 的实例（`config = myvars.nixpkgs-config`） |
+| `pkgs-unstable` / `pkgs-stable` | `nixos-unstable-small` 与 `nixos-26.11` 的实例（`config = myvars.nixpkgs-config`） |
 | `mymodules` / `myhome` | 原始开关 attrs；HM 侧仅 `nixosSystem` 额外注入 `systemConfig`，`colmenaSystem` 和 `microvmInfra` 均不注入 |
 | `config` / `lib` / `pkgs` | 标准 module 参数 |
 
@@ -423,7 +423,7 @@ cd .. && just upp mysecrets                                    # 让本仓库锁
 - 新包通常在 `packages/<name>/default.nix` 写配方，在 `packages/default.nix` 显式注册。主机 `pkgs` 和独立 `packages.x86_64-linux` 输出都读这份索引，但独立输出不继承主机 overlay 和 nixpkgs 策略，见[打包指南](packages/README.md)。
 - `packages/find-no-remote/` 提供同名 `find` / `fd`：`modules/base/packages.nix` 与 `home/core/packages.nix` 都用 `lib.hiPrio` 安装，从挂载点外搜索时跳过网络/FUSE 挂载；不隔离本地私密目录。
 - 临时包覆盖及上游修复的移除条件见 `packages/default.nix`；`niri` 在那里被整体换成 `inputs.niri-flake` 的上游 main 构建（不再打 shm 补丁）。
-- nixpkgs 分支：默认 `nixpkgs`(unstable) → `pkgs`；需要更新的包用 `pkgs-unstable`（unstable-small）；需要稳的/兼容用 `pkgs-stable`（26.05）。
+- nixpkgs 分支：默认 `nixpkgs`(unstable) → `pkgs`；需要更新的包用 `pkgs-unstable`（unstable-small）；需要稳的/兼容用 `pkgs-stable`（26.11）。
 - `vars/nixpkgs-config.nix`：`allowUnfree = true`、`permittedInsecurePackages`（特定旧版 Electron）与 Zotero 所需的 Firefox ESR 140 临时 `allowInsecurePredicate`。新增或移除豁免时先确认实际依赖。
 - substituters 在 `modules/base/nix-settings.nix`（USTC 镜像、nix-community、nixpkgs-update-cache、pi.cachix）与 `modules/nixos/desktop/wayland.nix`（niri-epireyn、nix-cache.duxlabs.dev）。
 
