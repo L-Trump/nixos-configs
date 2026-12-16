@@ -34,7 +34,7 @@ _: {
   };
   sub2api = {
     image = "gh.qninq.cn/ghcr.io/wei-shaw/sub2api";
-    digest = "sha256:b3973da12968be216d3ff8215bb932b192a54908e90eeb2847ec9d9d5210ed97";
+    digest = "sha256:fe0b8037503d51f10a1bbd097379b2d8c5e4ab56b862768a82861a3c6910f3ae";
   };
   sub2api-postgres = {
     image = "m.daocloud.io/docker.io/library/postgres";

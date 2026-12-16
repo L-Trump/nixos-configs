@@ -8,11 +8,11 @@ let
   assets = {
     x86_64-linux = {
       arch = "amd64";
-      hash = "sha256-rpGSep81VL+NzHVTPLARxx5rHY8dOuadlQoMT0v3mQc=";
+      hash = "sha256-mDz2sBfhzMvZxOFSOctmwcOP3tFmxRFKLydSVNcDT0M=";
     };
     aarch64-linux = {
       arch = "arm64v8";
-      hash = "sha256-8N/qgFiL2RAHKJmSsFWRTw8QpMguQO1K+Qo3tMcWGH0=";
+      hash = "sha256-Wf+wBuJZHZTiUR8Tev5ABiK+aUY71jUV8Fvufs0iHJI=";
     };
   };
   asset =
@@ -20,7 +20,7 @@ let
 in
 stdenv.mkDerivation rec {
   pname = "rustdesk-server-databk";
-  version = "1.1.1";
+  version = "1.2.0";
 
   src = fetchurl {
     url = "https://github.com/databk/rustdesk-server/releases/download/${version}/rustdesk-server-linux-${asset.arch}.zip";

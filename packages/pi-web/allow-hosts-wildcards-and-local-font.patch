@@ -1,5 +1,5 @@
-Two local changes on top of upstream pi-web v0.20.0 (identical hunks applied
-cleanly to v0.18.0; the two touched files did not change between the tags):
+Two local changes on top of upstream pi-web v0.22.2 (rebased from the v0.20.0
+hunks; the touched regions are unchanged in intent):
 
 * lib/request-security.ts: `PI_WEB_ALLOWED_HOSTS` entries gain `*` glob
   support. Upstream compares the Host header hostname against each configured
@@ -12,9 +12,9 @@ cleanly to v0.18.0; the two touched files did not change between the tags):
 * app/layout.tsx: build the Noto Sans Mono face from `next/font/local` instead
   of `next/font/google`. The Google loader downloads the font from
   fonts.googleapis.com during `next build`, which the Nix sandbox blocks. The
-  derivation writes a subset woff2 of the same variable font to
-  `app/noto-sans-mono.woff2` in `postPatch`; the weight range must be declared
-  explicitly or a variable font is emitted as `font-weight: normal`.
+  derivation copies the variable TTF to `app/noto-sans-mono.ttf` in `postPatch`;
+  the weight range must be declared explicitly or a variable font is emitted as
+  `font-weight: normal`.
 
 --- a/app/layout.tsx
 +++ b/app/layout.tsx
@@ -25,9 +25,9 @@ cleanly to v0.18.0; the two touched files did not change between the tags):
  import { PwaRegistration } from "@/components/PwaRegistration";
  import { THEME_INIT_SCRIPT } from "@/lib/theme";
  import "katex/dist/katex.min.css";
-@@ -8,8 +8,8 @@
- import "./sidebar.css";
- import "./sidebar-menu.css";
+@@ -11,8 +11,8 @@
+ import "./system-panels.css";
+ import "./session-info.css";
  
 -const notoSansMono = Noto_Sans_Mono({
 -  subsets: ["latin", "cyrillic"],
