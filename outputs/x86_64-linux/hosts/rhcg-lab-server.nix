@@ -56,6 +56,7 @@ let
     home-modules = map mylib.relativeToRoot [
       "home/default.nix"
       "secrets/home"
+      "hosts/${name}/home"
     ];
   };
   systemArgs = modules // args // myconfigs;

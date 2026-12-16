@@ -48,7 +48,7 @@ in
       ];
       environment = {
         # https://github.com/Wei-Shaw/sub2api/blob/main/deploy/docker-compose.local.yml
-        TZ = "Asia/Shanghai";
+        TZ = "Asia/Tokyo";
         AUTO_SETUP = "true";
       };
       ports = [ "0.0.0.0:6835:8080" ];
@@ -69,7 +69,7 @@ in
     virtualisation.oci-containers.containers."${name}-redis" = {
       image = image-redis;
       environment = {
-        TZ = "Asia/Shanghai";
+        TZ = "Asia/Tokyo";
       };
       volumes = [
         "/data/docker/${name}/redis-data:/data:rw"
@@ -84,7 +84,7 @@ in
     virtualisation.oci-containers.containers."${name}-postgres" = {
       image = image-postgres;
       environment = {
-        TZ = "Asia/Shanghai";
+        TZ = "Asia/Tokyo";
         "POSTGRES_DB" = "sub2api";
         "POSTGRES_HOST_AUTH_METHOD" = "trust";
         "POSTGRES_USER" = "sub2api";

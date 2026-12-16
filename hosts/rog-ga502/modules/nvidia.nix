@@ -42,7 +42,7 @@ in
   };
 
   environment.systemPackages = (lib.optionals config.programs.steam.enable [ steam-offload ]) ++ [
-    pkgs.nvtopPackages.full
+    pkgs.nvtop
   ];
   boot.kernelParams = [
     "nvidia.NVreg_PreserveVideoMemoryAllocations=1"
