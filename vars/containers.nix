@@ -1,49 +1,49 @@
 _: {
   nezha-server = {
     image = "registry.cn-shanghai.aliyuncs.com/naibahq/nezha-dashboard";
-    digest = "sha256:d37894829c6da343d64fdd29346f47d523378054af6336ad0501fe26ec013a3a";
+    digest = "sha256:bd2c500f0481644c70690d6cb1a12fad425025bb5370c98af42e724a6fea10b5";
   };
   immich-machine-learning = {
     image = "m.daocloud.io/ghcr.io/immich-app/immich-machine-learning";
     latestTag = "release";
-    digest = "sha256:739405742a79bd7447227c553bb62ed5491aa36acf00bc667af7f9c93b6fae91";
+    digest = "sha256:bf48002b2d1a0e0a63fd4c9d9f43e554fc92c3f488bcf11952f3efe33fb5ca87";
   };
   siyuan-server = {
     image = "m.daocloud.io/docker.io/b3log/siyuan";
-    digest = "sha256:3e1b65ce633e437fed4ed440367d0dc316039b02d4554a47bdda16790b6a973d";
+    digest = "sha256:2fec11cb76d476a25cec446e5267e0bb39de5fef43a87c893d35ed5fa8ab0589";
   };
   cloudreve = {
     image = "m.daocloud.io/docker.io/cloudreve/cloudreve";
-    digest = "sha256:5c6c5baf7fa5bc6e1bb9a7509c09dde00e80b618d180244eb1d5f7e36b358ea2";
+    digest = "sha256:a71c51548f8c6795cd4d9a7a069768a3ffccf7494003bd05594f683a25232deb";
   };
   cloudreve-redis = {
     image = "m.daocloud.io/docker.io/library/redis";
-    digest = "sha256:56a1737794e36c3ebe8a4544a8ab421af3ab1a6488fb2238aec228c404933fed";
+    digest = "sha256:f0f308ce3b9a22a57e11df9e8d7fdfc48daf4351c3ca3d2c017a2fb0e9df071a";
   };
   cloudreve-postgresql = {
     image = "m.daocloud.io/docker.io/library/postgres";
-    digest = "sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e";
+    digest = "sha256:f8f9045d6c44914ba11f543c384de341695e210d2af440c6b82a409de20a80c6";
   };
   xpipe-webtop = {
     image = "gh.qninq.cn/ghcr.io/xpipe-io/xpipe-webtop";
-    digest = "sha256:ad385a08044040335f971eb57d84465ead22fe9fd1120883e2f1fed6b8d1f1dc";
+    digest = "sha256:425cca447a077d19c688538d05ee03a396b2b5da741ab311be9107116099ea12";
   };
   ncm-api = {
     image = "gh.qninq.cn/moefurina/ncm-api";
-    digest = "sha256:2fcf4dc49313109a91f6cec99c6b36ebd17e8f1fdc89686121dfd14525937896";
+    digest = "sha256:fbc6d8754df97af30d8d2747fc377bb732578e7e107d4700ee2bb0a299ad6cae";
   };
   sub2api = {
     image = "gh.qninq.cn/ghcr.io/wei-shaw/sub2api";
-    digest = "sha256:fe0b8037503d51f10a1bbd097379b2d8c5e4ab56b862768a82861a3c6910f3ae";
+    digest = "sha256:30bd0f830d902f7474563c6b20cf610f2bd36a517a6ab33dba58dd248b070ddf";
   };
   sub2api-postgres = {
     image = "m.daocloud.io/docker.io/library/postgres";
     latestTag = "18-alpine";
-    digest = "sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71";
+    digest = "sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5";
   };
   sub2api-redis = {
     image = "m.daocloud.io/docker.io/library/redis";
     latestTag = "8-alpine";
-    digest = "sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483";
+    digest = "sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2";
   };
 }
