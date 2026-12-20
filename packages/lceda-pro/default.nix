@@ -93,7 +93,7 @@
 }:
 
 let
-  version = "4.1.128";
+  version = "4.1.136";
 
   # 与 nixpkgs electron_*-bin 的 electronLibPath 保持一致
   electronLibPath = lib.makeLibraryPath [
@@ -152,7 +152,7 @@ stdenv.mkDerivation (finalAttrs: {
 
   src = fetchurl {
     url = "https://image.lceda.cn/files/lceda-pro-linux-x64-${finalAttrs.version}.zip";
-    hash = "sha256-Rh1bLWAD9kKrlrbccdgMHdMZbFgp+Loey8bfsfHLI/U=";
+    hash = "sha256-i95J3AMQIWJgn3BeLfGKm4NHUS2hfojI7VE/Ofyok6c=";
   };
 
   nativeBuildInputs = [

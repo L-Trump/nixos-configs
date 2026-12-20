@@ -1,4 +1,4 @@
-Two local changes on top of upstream pi-web v0.22.2 (rebased from the v0.20.0
+Two local changes on top of upstream pi-web v0.23.0 (rebased from the v0.20.0
 hunks; the touched regions are unchanged in intent):
 
 * lib/request-security.ts: `PI_WEB_ALLOWED_HOSTS` entries gain `*` glob

@@ -1,57 +1,50 @@
 {
   lib,
   stdenv,
+  rustPlatform,
   fetchurl,
-  unzip,
+  pkg-config,
+  libsodium,
+  openssl,
+  sqlite,
+  zstd,
 }:
-let
-  assets = {
-    x86_64-linux = {
-      arch = "amd64";
-      hash = "sha256-mDz2sBfhzMvZxOFSOctmwcOP3tFmxRFKLydSVNcDT0M=";
-    };
-    aarch64-linux = {
-      arch = "arm64v8";
-      hash = "sha256-Wf+wBuJZHZTiUR8Tev5ABiK+aUY71jUV8Fvufs0iHJI=";
-    };
-  };
-  asset =
-    assets.${stdenv.hostPlatform.system} or (throw "unsupported system ${stdenv.hostPlatform.system}");
-in
-stdenv.mkDerivation rec {
+rustPlatform.buildRustPackage (finalAttrs: {
   pname = "rustdesk-server-databk";
-  version = "1.2.0";
+  version = "1.3.0";
 
+  # The release source archive includes the pinned libs/hbb_common submodule.
   src = fetchurl {
-    url = "https://github.com/databk/rustdesk-server/releases/download/${version}/rustdesk-server-linux-${asset.arch}.zip";
-    inherit (asset) hash;
+    url = "https://github.com/databk/rustdesk-server/releases/download/${finalAttrs.version}/rustdesk-server-${finalAttrs.version}-src.tar.gz";
+    hash = "sha256-oogW9Cm503z7I2Vd7nrXgCJg6AM2lLPoiwpwSXrY/GM=";
   };
 
-  nativeBuildInputs = [ unzip ];
-  sourceRoot = asset.arch;
+  cargoHash = "sha256-8zDoi+3nHHSi0CMKzKQT4WYeDzwg85n48VwQnIbcFxo=";
 
-  # Both release archives contain statically linked, already stripped ELFs
-  # (no PT_INTERP or DT_NEEDED), unlike the nixpkgs source build.
-  dontConfigure = true;
-  dontBuild = true;
-  dontStrip = true;
+  nativeBuildInputs = [ pkg-config ];
+  buildInputs = [
+    libsodium
+    openssl
+    sqlite
+    zstd
+  ];
 
-  installPhase = ''
-    runHook preInstall
-
-    install -Dm755 -t "$out/bin" hbbs hbbr rustdesk-utils
-
-    runHook postInstall
-  '';
+  env = {
+    SQLX_OFFLINE = "true";
+    SODIUM_USE_PKG_CONFIG = "1";
+    LIBSQLITE3_SYS_USE_PKG_CONFIG = "1";
+    ZSTD_SYS_USE_PKG_CONFIG = "1";
+  };
 
   doInstallCheck = stdenv.buildPlatform.canExecute stdenv.hostPlatform;
   installCheckPhase = ''
     runHook preInstallCheck
 
+    test -x "$out/bin/rustdesk-utils"
     for program in hbbs hbbr; do
       reportedVersion=$("$out/bin/$program" --version)
       echo "$reportedVersion"
-      test "$reportedVersion" = "$program ${version}"
+      test "$reportedVersion" = "$program ${finalAttrs.version}"
     done
 
     runHook postInstallCheck
@@ -60,11 +53,13 @@ stdenv.mkDerivation rec {
   meta = {
     description = "RustDesk server with integrated management API";
     homepage = "https://github.com/databk/rustdesk-server";
-    changelog = "https://github.com/databk/rustdesk-server/releases/tag/${version}";
+    changelog = "https://github.com/databk/rustdesk-server/releases/tag/${finalAttrs.version}";
     license = lib.licenses.agpl3Only;
-    platforms = builtins.attrNames assets;
+    platforms = [
+      "x86_64-linux"
+      "aarch64-linux"
+    ];
     mainProgram = "hbbs";
-    sourceProvenance = with lib.sourceTypes; [ binaryNativeCode ];
     maintainers = with lib.maintainers; [ ltrump ];
   };
-}
+})

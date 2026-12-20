@@ -11,22 +11,22 @@ let
     {
       x86_64-linux = {
         arch = "x64";
-        backendHash = "sha256-yV8nGsY9lxqRTwefRMGUGGoYZBoGPIwsNrUpXQoEE+U=";
-        webHash = "sha256-61LzNa0bIjlmtkWuVZ4ZY6WZ/I7ahtIMTqR5ZehMn4Q=";
+        backendHash = "sha256-ifHzJSA+BORvWVxH9Qow5+YQPo2PWdbRSbcNdY0Vv2I=";
+        webHash = "sha256-Csv2VMeaBVPet63Ud3utn3pGahBAQcOoHZ2heXHigZc=";
       };
       aarch64-linux = {
         arch = "arm64";
-        backendHash = "sha256-ZNidjRwIinIe76N5ucwO07632TeXfJyKI9he4f7xwHE=";
-        webHash = "sha256-Y5Ua3xxeWEsnLYsF5C481sqaZHLbsl7KLM2VchuIIQ0=";
+        backendHash = "sha256-u0KVWILjga4lCrSLRZC5qar86CxkGw/fy4oY5WGfDNo=";
+        webHash = "sha256-byqub3UIpp9xjGnzSojtok13z3mmJqzfMHjz3N/2EDc=";
       };
     }
     .${platform.system} or (throw "Unsupported rustdesk-console platform: ${platform.system}");
   # Both releases' update manifests declare mutual compatibility.
-  webVersion = "1.9.0";
+  webVersion = "1.10.0";
 in
 stdenv.mkDerivation rec {
   pname = "rustdesk-console";
-  version = "1.14.0";
+  version = "1.15.0";
 
   src = fetchurl {
     url = "https://github.com/databk/rustdesk-console/releases/download/${version}/rustdesk-console-linux-${target.arch}.tar.gz";

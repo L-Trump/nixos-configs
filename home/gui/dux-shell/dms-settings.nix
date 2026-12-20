@@ -4,7 +4,7 @@
 }:
 {
   # config version is required for future config migration
-  "configVersion" = 51;
+  "configVersion" = 52;
   "dockConfigs" = [
     {
       "id" = "dock";

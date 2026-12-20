@@ -25,7 +25,7 @@ let
   myconfigs.mymodules = lib.recursiveUpdate preset.mymodules {
     server = {
       backrest.enable = true;
-      siyuan-server.enable = true;
+      siyuan-server.enable = false;
       sub2api.enable = false;
       novnc-websockify.enable = true;
       novnc-websockify.enableWeb = true;
